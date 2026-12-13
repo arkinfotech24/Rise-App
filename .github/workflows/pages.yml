@@ -1,4 +1,4 @@
-# Publishes the www/ folder to GitHub Pages on every push to main.
+# Publishes the www/ folder to GitHub Pages on every push to master.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 name: Deploy app to GitHub Pages
 on:

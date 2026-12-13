@@ -2,6 +2,8 @@
 
 One codebase that runs as a **website**, installs on phones as a **home-screen app**, and builds into native **iOS and Android** apps.
 
+**GitHub:** https://github.com/arkinfotech24/Rise-App · default branch: **`master`** (always use `master`, not `main`).
+
 ## What's inside
 
 | Feature | What it does |
@@ -21,7 +23,8 @@ One codebase that runs as a **website**, installs on phones as a **home-screen a
 | **📞 Your hotline** | "Talk to a real person" on the dashboard and in chat: Call, Text, WhatsApp, Live chat and Email buttons from your settings, plus a call-back request form that goes to your team. |
 | **🌙 Dark mode** | Light, Dark, or Match my phone. Toggle on the dashboard header or under *Me*. |
 | **🚨 Emergency numbers** | Police, ambulance, fire and crisis lines for 95+ countries. State/province pickers for the US, Canada, Mexico, UK, Australia, India, Nigeria, Brazil, Germany, South Africa and the Philippines. County/city box with "local non-emergency number" and "nearest hospital" lookups, and "Use my location" to fill it all in. Lives in `www/emergency.js`. |
-| **Private** | No account. Streaks, journal and answers stay on the device. Only chat messages (to get an AI reply) and call-back requests go to your server. Say so in your privacy policy. |
+| **👤 Sign in (optional accounts)** | A **Sign in** tab: create a free account with email and password, Google or Apple. Backs up streaks, journal, reminders and verses, and syncs them across phone, tablet and computer. Includes password reset, a parent/guardian check for kids, **Delete my account** (required by the app stores) and a privacy policy (`www/privacy.html`). "Continue without an account" stays available. Runs in demo mode (accounts saved on the device only) until you connect Supabase. |
+| **Private** | Without an account, everything stays on the device. With one, the user's data is stored in their own private row, protected by Row Level Security. Chat messages (for AI replies) and call-back requests go to your server. Edit `www/privacy.html` before launch. |
 
 ## Project layout
 
@@ -33,6 +36,9 @@ www/index.html        The whole app (HTML + CSS + JS, no build step)
 www/scripture.js      Faiths, questionnaire topics, passages and matching
 www/i18n.js           Translation into any language
 www/emergency.js      Emergency & crisis numbers by country / state, local finder
+www/auth.js           Optional accounts: sign up / sign in / sync / delete
+www/privacy.html      Privacy policy (edit before launch)
+supabase/schema.sql   Account database with Row Level Security
 www/sw.js             Offline support and notification clicks
 www/manifest.json     Makes it installable
 www/sounds/*.wav      Classical tunes for native notifications
@@ -47,12 +53,12 @@ cd rise
 git init
 git add .
 git commit -m "Rise: first version"
-git branch -M main
-git remote add origin https://github.com/YOUR-NAME/rise.git   # create an empty repo on github.com first
-git push -u origin main
+git branch -M master
+git remote add origin https://github.com/arkinfotech24/Rise-App.git   # create an empty repo on github.com first
+git push -u origin master
 ```
 
-**Free live website:** on GitHub, open the repo's *Settings → Pages* and set *Source* to **GitHub Actions**. Every push to `main` then publishes the app at `https://YOUR-NAME.github.io/rise/` (see `.github/workflows/pages.yml`). GitHub Pages hosts the app only; the AI assistant and hotline call-backs need `server/server.js` running on a Node host (the app falls back to its offline guide without it).
+**Free live website:** on GitHub, open the repo's *Settings → Pages* and set *Source* to **GitHub Actions**. Every push to `master` then publishes the app at `https://arkinfotech24.github.io/Rise-App/` (see `.github/workflows/pages.yml`). GitHub Pages hosts the app only; the AI assistant and hotline call-backs need `server/server.js` running on a Node host (the app falls back to its offline guide without it).
 
 **Keep secrets out of GitHub:** never put your API key in the code. `.gitignore` already blocks `.env` files and call-back data. Copy `.env.example` to `.env` for local use, and add the key in your host's settings.
 
@@ -101,6 +107,17 @@ npm run ios             # opens Xcode → Run
 In the native apps, reminders are scheduled by the phone's OS, so they ring **with the chosen classical tune even when the app is closed**. On Android each tune gets its own notification channel. On iOS, also add the `.wav` files to the App target in Xcode (drag them into the project, tick "Copy items if needed") if they don't appear under *Copy Bundle Resources*.
 
 Before publishing, change `appId` in `capacitor.config.json` to your own (e.g. `com.yourname.rise`), and replace `https://your-domain.com` in `index.html` (the `APP_URL` line) if you host it somewhere the app can't detect.
+
+## Accounts (Sign in tab)
+
+Until you connect Supabase, the app runs in **demo mode**: sign-up works, but accounts are saved on that device only. To turn on real accounts (free tier available):
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. **SQL Editor → New query**, paste `supabase/schema.sql`, click **Run**. This creates one private row per user and the *Delete my account* function.
+3. **Authentication → URL Configuration:** set *Site URL* to `https://arkinfotech24.github.io/Rise-App/` and add it under *Redirect URLs*.
+4. **Project Settings → API:** copy the *Project URL* and the *anon / publishable* key into `RISE_CONFIG.accounts` at the top of `www/index.html`. The anon key is meant to be public; **never** paste the `service_role` secret key.
+5. Optional: **Authentication → Providers** to turn on Google and Apple. (The App Store requires Sign in with Apple if you offer Google.) Set `google:false` or `apple:false` in `RISE_CONFIG.accounts` to hide a button.
+6. Edit `www/privacy.html` with your organisation's name and contact email, then push to `master`.
 
 ## Languages
 

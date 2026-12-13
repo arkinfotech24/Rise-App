@@ -36,11 +36,27 @@ window.RISE_CONFIG = {
      If empty or unreachable, the assistant still answers using the built-in offline guide. */
   aiUrl:       '/api/chat',
   callbackUrl: '/api/callback',   // "Ask the hotline to call me back" requests
+
+  /* ===== ACCOUNTS (optional sign-up) =====
+     Leave both empty for DEMO MODE: accounts are saved on this device only, so you can test sign-up.
+     For real accounts, create a free project at supabase.com, run supabase/schema.sql, then paste:
+       supabaseUrl:     Project Settings → API → Project URL  (e.g. 'https://abcd1234.supabase.co')
+       supabaseAnonKey: Project Settings → API → anon / publishable key. This key is meant to be public;
+                        Row Level Security in schema.sql keeps each person's data private.
+     NEVER paste the service_role / secret key here. */
+  accounts: {
+    supabaseUrl:     '',
+    supabaseAnonKey: '',
+    google: true,                 // show "Continue with Google" (turn on Google in Supabase → Authentication → Providers)
+    apple:  true,                 // show "Continue with Apple"
+    privacyUrl: 'privacy.html',   // shown at sign-up; edit www/privacy.html before launch
+  },
 };
 </script>
 <script src="scripture.js"></script>
 <script src="i18n.js"></script>
 <script src="emergency.js"></script>
+<script src="auth.js"></script>
 <style>
 :root{
   --bg:#f6f3ee; --card:#fff; --ink:#1e2a4a; --muted:#6b7280; --accent:#d97706; --accent2:#0f766e;
@@ -105,6 +121,18 @@ body.on-chat .sos{display:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(236,72,153,.55)}70%{box-shadow:0 0 0 26px rgba(236,72,153,0)}100%{box-shadow:0 0 0 0 rgba(236,72,153,0)}}
 .who{display:block;font-size:.72em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px;opacity:.75}
 .who.anita{color:#db2777}.who.caleb{color:#0284c7}
+.acct-hero{text-align:center;margin:26px 0 14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85em;margin:14px 0 4px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sso.apple{background:#000;color:#fff;border-color:#000}body.dark .sso.apple{background:#fff;color:#000}
+.sso svg{width:20px;height:20px;flex:none}
+.pw{position:relative}.pw input{padding-right:64px}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--accent2);font-weight:600;cursor:pointer;padding:8px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:.92em;line-height:1.4}.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent)}
+.err{color:#dc2626;font-weight:600;margin:10px 0 0;min-height:1.2em}
+.okmsg{color:var(--accent2);font-weight:600}
+.badge{display:inline-block;font-size:.75em;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);vertical-align:middle}
+.acct{display:flex;gap:12px;align-items:center}.acct .av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.3em;font-weight:800;color:#fff;background:var(--hero)}
+.linkbtn{border:0;background:none;color:var(--accent2);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline}
 .vbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 10px;cursor:pointer;font:inherit;font-size:.85em}
 .vbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .speak{border:0;background:transparent;cursor:pointer;font-size:.95em;opacity:.7;padding:4px 0 0}
@@ -128,7 +156,9 @@ h1{font-size:1.7em} h2{font-size:1.3em} h3{font-size:1.1em}
 .btn.block{width:100%}
 .sos{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:20;border-radius:999px;padding:14px 20px;background:var(--danger);color:#fff;border:0;font-weight:700;box-shadow:0 6px 20px rgba(185,28,28,.4);min-height:52px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:10}
-nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:.68em;color:var(--muted);padding:6px 2px;min-width:50px;flex:1;cursor:pointer}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:.64em;color:var(--muted);padding:6px 1px;min-width:0;flex:1;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avtab{display:inline-grid!important;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;font-size:1em!important;font-weight:700;margin-bottom:2px}
+.perks{list-style:none;padding:0;margin:8px 0 0}.perks li{padding:7px 0;border-bottom:1px solid var(--line)}.perks li:last-child{border:0}
 nav.tabs button span{font-size:1.6em;line-height:1.1}
 nav.tabs button.on{color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -137,7 +167,7 @@ nav.tabs button.on{color:var(--accent)}
 .tile .e{font-size:1.5em}
 .tile b{display:block;margin-top:4px}
 .big-num{font-size:2.6em;font-weight:700;color:var(--accent2);line-height:1}
-input[type=text],input[type=tel],input:not([type]),input[type=time],input[type=number],input[type=date],select,textarea{width:100%;padding:.7em .9em;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
+input[type=text],input[type=email],input[type=password],input[type=tel],input:not([type]),input[type=time],input[type=number],input[type=date],select,textarea{width:100%;padding:.7em .9em;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
 textarea{min-height:90px}
 label{display:block;margin:.6em 0 .25em;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -174,6 +204,7 @@ a{color:var(--accent2)}
   <button data-tab="chat"><span>💬</span>Anita</button>
   <button data-tab="track"><span>🔥</span>Streaks</button>
   <button data-tab="remind"><span>🎻</span>Reminders</button>
+  <button data-tab="account" id="acctTab"><span>👤</span>Sign in</button>
   <button data-tab="me"><span>⚙️</span>Me</button>
 </nav>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -299,7 +330,7 @@ let S;
 try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){ S = {...defaults}; }
 if(!S.assistant) S.assistant = 'anita';   // 'anita' = voice assistant, 'caleb' = chatbot
 const BOT_NAME = w => (w||S.assistant)==='caleb' ? 'Caleb' : 'Anita';
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const save = () => { S._savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if(window.AUTH) AUTH.queue(S); };
 if(!S.lang) S.lang = I18N.deviceLang();
 if(!S.theme) S.theme = S.dark ? 'dark' : 'auto';
 I18N.setLang(S.lang);
@@ -431,7 +462,8 @@ function render(){
   $('#tabs').classList.remove('hidden'); $('#sosBtn').classList.remove('hidden');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   const old=$('#composer'); if(old) old.remove();
-  ({home:renderHome, solve:renderSolve, chat:renderChat, track:renderTrack, remind:renderRemind, me:renderMe})[tab]();
+  updateAcctTab();
+  ({home:renderHome, solve:renderSolve, chat:renderChat, track:renderTrack, remind:renderRemind, account:renderAccount, me:renderMe})[tab]();
   if(tab!=='chat'){ window.scrollTo(0,0); VOICE.stop(); }
 }
 
@@ -449,6 +481,7 @@ function langNote(){
 function renderOnboarding(){
   $('#tabs').classList.add('hidden'); $('#sosBtn').classList.add('hidden');
   if(window._obStep===2) return renderOnboardingFaith();
+  if(!window._obStep && !S._acctAsked && !(window.AUTH && AUTH.user)) return renderOnboardingAccount();
   $('#view').innerHTML = `
     <div style="text-align:center;margin-top:30px">
       <div style="font-size:3.5em">🌅</div>
@@ -476,7 +509,7 @@ function renderOnboarding(){
     S[prop]=b.dataset.v; if(prop==='age' && S.age==='senior' && S.text==='normal') S.text='large'; renderOnboarding(); $('#obName').value=window._obName||''; };
   pick('#obAge','age'); pick('#obText','text');
   $('#obName').oninput = e => window._obName = e.target.value;
-  $('#obName').value = window._obName || '';
+  $('#obName').value = window._obName || (window.AUTH && AUTH.user && AUTH.user.user_metadata && AUTH.user.user_metadata.name) || '';
   $('#obGo').onclick = () => {
     S.name = ($('#obName').value||'').trim() || 'Friend'; window._obStep = 2; save(); render();
   };
@@ -719,6 +752,187 @@ function confirmInline(msg, yes){
 }
 window.delMyVerse = i => { S.myVerses.splice(i,1); save(); syncNativeReminders(); renderMe(); };
 
+/* ===================== ACCOUNTS (optional) ===================== */
+const ICON_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+const ICON_A = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5 1-1.4 1.3-2.8 1.4-2.9-.1 0-2.8-1-2.9-4zM13.9 5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>';
+
+function renderOnboardingAccount(){
+  const P = AUTH.providers;
+  $('#view').innerHTML = `
+    <div class="acct-hero"><div style="font-size:3.5em">🌅</div>
+      <h1>Welcome to Rise</h1>
+      <p class="muted">Small daily steps for any challenge you're facing. For every age, every person.</p></div>
+    <div class="card">
+      <h3>Save your progress</h3>
+      <p class="small muted">A free account keeps your streaks, journal, reminders and verses safe, and lets you use Rise on any phone or computer.</p>
+      ${P.google?`<button class="btn sso" data-oauth="google">${ICON_G}<span>Continue with Google</span></button>`:''}
+      ${P.apple?`<button class="btn sso apple" data-oauth="apple">${ICON_A}<span>Continue with Apple</span></button>`:''}
+      <button class="btn accent block" style="margin-top:10px" onclick="openAccount('signup')">✉️ Sign up with email</button>
+      <p style="text-align:center;margin:12px 0 0">Already have an account? <button class="linkbtn" onclick="openAccount('signin')">Sign in</button></p>
+      <p class="err" id="acErr0"></p>
+    </div>
+    <button class="btn alt block" id="acSkip">Continue without an account</button>
+    <p class="small muted" style="text-align:center;margin-top:10px">No account needed. Everything stays on your phone, and you can sign up later under ⚙️ Me.</p>
+    ${!AUTH.cloud?`<p class="small muted" style="text-align:center">🧪 Demo mode: accounts are saved on this device only.</p>`:''}`;
+  $('#acSkip').onclick = () => { S._acctAsked = true; save(); render(); };
+  bindOAuth($('#view'), '#acErr0');
+}
+function bindOAuth(root, errSel){
+  root.querySelectorAll('[data-oauth]').forEach(b => b.onclick = async () => {
+    const e = $(errSel); if(e) e.textContent = '';
+    b.disabled = true;
+    try { S._acctAsked = true; save(); await AUTH.oauth(b.dataset.oauth); }
+    catch(err){ if(e) e.textContent = err.message; else toast(err.message); }
+    finally { b.disabled = false; }
+  });
+}
+function openAccount(mode){
+  mode = mode || 'signup';
+  const kid = S.age === 'kid', P = AUTH.providers, privacy = (RISE_CONFIG.accounts||{}).privacyUrl;
+  const T = { signup:'Create your free account', signin:'Welcome back', reset:'Reset your password', newpw:'Choose a new password' }[mode];
+  const pw = (id, ph, ac) => `<div class="pw"><input type="password" id="${id}" placeholder="${ph}" autocomplete="${ac}" minlength="8"><button type="button" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Show':'Hide'">Show</button></div>`;
+  const social = (mode==='signup'||mode==='signin') && (P.google||P.apple) ? `
+      ${P.google?`<button class="btn sso" data-oauth="google">${ICON_G}<span>Continue with Google</span></button>`:''}
+      ${P.apple?`<button class="btn sso apple" data-oauth="apple">${ICON_A}<span>Continue with Apple</span></button>`:''}
+      <div class="or"><span>or with email</span></div>` : '';
+  let body = '';
+  if(mode==='signup') body = `
+      <label for="acName">Your first name</label><input type="text" id="acName" autocomplete="given-name" value="${esc(window._obName||S.name||'')}" maxlength="30">
+      <label for="acEmail">Email</label><input type="email" id="acEmail" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <label for="acPw">Password</label>${pw('acPw','8 or more characters','new-password')}
+      ${kid?`<label class="check"><input type="checkbox" id="acParent"><span>I'm a <b>parent or guardian</b> creating this account for my child.</span></label>`:''}
+      <label class="check"><input type="checkbox" id="acAgree"><span>I agree to the ${privacy?`<a href="${esc(privacy)}" target="_blank" rel="noopener">Privacy Policy</a>`:'Privacy Policy'}. Rise is a self-help tool, not medical care.</span></label>
+      <button class="btn accent block" id="acGo">Create account</button>
+      <p style="text-align:center;margin:10px 0 0">Have an account? <button class="linkbtn" onclick="openAccount('signin')">Sign in</button></p>`;
+  if(mode==='signin') body = `
+      <label for="acEmail">Email</label><input type="email" id="acEmail" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <label for="acPw">Password</label>${pw('acPw','Your password','current-password')}
+      <button class="btn accent block" id="acGo" style="margin-top:14px">Sign in</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="linkbtn" onclick="openAccount('reset')">Forgot password?</button> · <button class="linkbtn" onclick="openAccount('signup')">Create account</button></p>`;
+  if(mode==='reset') body = `
+      <p class="small muted">We'll email you a link to choose a new password.</p>
+      <label for="acEmail">Email</label><input type="email" id="acEmail" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <button class="btn accent block" id="acGo" style="margin-top:14px">Send reset link</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="linkbtn" onclick="openAccount('signin')">← Back to sign in</button></p>`;
+  if(mode==='newpw') body = `
+      <label for="acPw">New password</label>${pw('acPw','8 or more characters','new-password')}
+      <button class="btn accent block" id="acGo" style="margin-top:14px">Save new password</button>`;
+  openSheet(`<div class="row" style="justify-content:space-between"><h2>${T}</h2><button class="btn alt" onclick="closeSheet()">Close</button></div>
+      ${kid && mode==='signup' ? `<div class="card small" style="border-style:dashed">👨‍👩‍👧 Children need a parent or guardian to create their account. You can also keep using Rise without one.</div>`:''}
+      ${social}${body}
+      <p class="err" id="acErr" role="alert"></p>
+      ${!AUTH.cloud && mode!=='newpw' ? `<p class="small muted">🧪 Demo mode: this account is saved on this device only, until the app owner connects Supabase.</p>`:''}`);
+  bindOAuth($('#sheet'), '#acErr');
+  const go = $('#acGo'), err = $('#acErr'), v = id => ($(id) ? $(id).value : '');
+  const submit = async () => {
+    err.textContent = ''; err.className = 'err';
+    try {
+      if(mode==='signup'){
+        if(kid && !$('#acParent').checked) throw new Error('Please ask a parent or guardian to create the account.');
+        if(!$('#acAgree').checked) throw new Error('Please agree to the Privacy Policy to continue.');
+        const name = v('#acName').trim(); if(name){ window._obName = name; if(S.onboarded) S.name = name; }
+        S._acctAsked = true; save();
+        go.disabled = true; go.textContent = 'Creating…';
+        const r = await AUTH.signUp({ email:v('#acEmail'), password:v('#acPw'), name });
+        if(r.confirm){ err.className = 'okmsg'; err.textContent = '📧 Almost done! We sent you an email. Tap the link in it, then come back and sign in.'; go.textContent = 'Check your email'; return; }
+      }
+      if(mode==='signin'){ go.disabled = true; go.textContent = 'Signing in…'; await AUTH.signIn({ email:v('#acEmail'), password:v('#acPw') }); }
+      if(mode==='reset'){ go.disabled = true; await AUTH.resetPassword(v('#acEmail')); err.className='okmsg'; err.textContent='📧 If that email has an account, a reset link is on its way.'; return; }
+      if(mode==='newpw'){ go.disabled = true; await AUTH.setNewPassword(v('#acPw')); closeSheet(); toast('✓ Password updated'); }
+    } catch(e){ err.textContent = e.message; go.disabled = false; go.textContent = { signup:'Create account', signin:'Sign in', reset:'Send reset link', newpw:'Save new password' }[mode]; }
+  };
+  go.onclick = submit;
+  $('#sheet').querySelectorAll('input').forEach(i => i.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); submit(); } });
+  setTimeout(() => { const f = $('#sheet').querySelector('input:not([type=checkbox])'); if(f && !f.value) f.focus(); }, 60);
+}
+window.openAccount = openAccount;
+
+/* ---- Sign in tab ---- */
+function updateAcctTab(){
+  const b = $('#acctTab'); if(!b) return;
+  const u = window.AUTH && AUTH.user;
+  b.innerHTML = u ? `<span data-notr>${esc(((u.user_metadata&&(u.user_metadata.name||u.user_metadata.full_name))||S.name||u.email||'?').trim().charAt(0).toUpperCase())}</span>Account`
+                  : '<span>👤</span>Sign in';
+  b.querySelector('span').classList.toggle('avtab', !!u);
+}
+function renderAccount(){
+  const u = AUTH.user;
+  $('#view').innerHTML = `
+    <h1>${u ? 'Your account' : 'Sign in to Rise'}</h1>
+    <p class="muted">${u ? 'Your progress is backed up and follows you to any phone or computer.' : 'An account is free and optional. You can keep using Rise without one.'}</p>
+    ${accountCard()}
+    ${u ? '' : `${AUTH.providers.google || AUTH.providers.apple ? `<div class="card"><b>Quick sign-in</b>
+      ${AUTH.providers.google?`<button class="btn alt block" style="margin-top:10px" onclick="quickOAuth('google')"><b style="color:#4285f4">G</b>&nbsp; Continue with Google</button>`:''}
+      ${AUTH.providers.apple?`<button class="btn alt block" style="margin-top:8px" onclick="quickOAuth('apple')"> Continue with Apple</button>`:''}
+      ${!AUTH.cloud?'<p class="small muted" style="margin-top:8px">Google and Apple sign-in turn on when the app owner connects Supabase.</p>':''}</div>`:''}`}
+    <div class="card"><b>${u ? 'What your account does' : 'Why create an account?'}</b>
+      <ul class="perks">
+        <li>☁️ Backs up your streaks, journal, reminders and verses</li>
+        <li>📱 Use Rise on your phone, tablet and computer</li>
+        <li>🔄 Get everything back if you lose or change your phone</li>
+        <li>🔒 Private: only you can see your data</li>
+      </ul></div>
+    ${!AUTH.cloud ? `<div class="card small muted" style="border-style:dashed">🧪 <b>Demo mode.</b> Accounts are saved on this device only until the app owner connects Supabase (see README → Accounts).</div>` : ''}
+    <p class="small muted" style="text-align:center"><a href="${esc((RISE_CONFIG.accounts||{}).privacyUrl||'privacy.html')}" target="_blank" rel="noopener">Privacy policy</a></p>`;
+}
+window.quickOAuth = async p => {
+  if(!AUTH.cloud) return toast('Google and Apple sign-in need the app owner to connect Supabase first.');
+  try { S._acctAsked = true; save(); await AUTH.oauth(p); } catch(e){ toast(e.message); }
+};
+function accountCard(){
+  const u = AUTH.user;
+  if(!u) return `<div class="card"><div class="acct"><div class="av">☁️</div><div style="flex:1"><b>Save your progress</b>
+      <div class="small muted">Create a free account to back up your streaks, journal and reminders, and use Rise on any device.</div></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn accent" style="flex:1" onclick="openAccount('signup')">Create account</button><button class="btn alt" style="flex:1" onclick="openAccount('signin')">Sign in</button></div></div>`;
+  const nm = (u.user_metadata && (u.user_metadata.name || u.user_metadata.full_name)) || S.name || u.email;
+  const when = AUTH.lastSync ? new Date(AUTH.lastSync).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) : '';
+  return `<div class="card"><div class="acct"><div class="av" data-notr>${esc((nm||'?').trim().charAt(0).toUpperCase())}</div>
+      <div style="flex:1;min-width:0"><b data-notr>${esc(nm)}</b> ${u.demo?'<span class="badge">🧪 Demo</span>':'<span class="badge">☁️ Backed up</span>'}
+      <div class="small muted" data-notr style="overflow:hidden;text-overflow:ellipsis">${esc(u.email||'')}</div>
+      <div class="small muted" id="syncLbl">${when?`Last saved to your account at <span data-notr>${when}</span>`:'Your data is saved to your account automatically.'}</div></div></div>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn teal" style="flex:1" onclick="syncNow()">🔄 Sync now</button><button class="btn alt" style="flex:1" onclick="signOutRise()">Sign out</button></div>
+      <button class="linkbtn" style="margin-top:8px;color:#dc2626" onclick="deleteRise()">Delete my account</button></div>`;
+}
+window.syncNow = async () => { try { const c = await AUTH.pull(); if(c && c.data && c.at > (S._savedAt||0)) mergeCloud(c.data); save(); await AUTH.push(S); toast('✓ Synced'); render(); } catch(e){ toast(e.message); } };
+window.signOutRise = () => confirmInline('Sign out? Your data stays safe in your account and is removed from this device.', async () => {
+  try { await AUTH.push(S); } catch(e){ return toast('Could not save to your account. Check your connection and try again.'); }
+  await AUTH.signOut(); try { localStorage.removeItem(KEY); } catch(e){} location.reload();
+});
+window.deleteRise = () => confirmInline('Delete your account forever? Your account and everything saved in it will be erased. This cannot be undone.', async () => {
+  try { await AUTH.deleteAccount(); S._acctAsked = true; save(); toast('Your account was deleted. Your data on this device is still here.'); render(); }
+  catch(e){ toast(e.message); }
+});
+
+/* Combine what's on this device with what's in the account, so nothing is lost. */
+function mergeCloud(c){
+  const byId = (a, b) => { const m = new Map(); [...(a||[]), ...(b||[])].forEach(x => x && m.set(x.id || JSON.stringify(x), x)); return [...m.values()]; };
+  const L = S;
+  S = Object.assign({}, defaults, c, {
+    streaks: byId(c.streaks, L.onboarded ? L.streaks : []), reminders: byId(c.reminders, L.onboarded ? L.reminders : []),
+    checkins: { ...(c.checkins||{}), ...(L.checkins||{}) }, actionsDone: { ...(c.actionsDone||{}), ...(L.actionsDone||{}) },
+    myVerses: byId(c.myVerses, L.myVerses), lastFired: L.lastFired || {},
+    lang: L.lang || c.lang, theme: L.theme || c.theme, onboarded: !!(c.onboarded || L.onboarded), _acctAsked: true,
+  });
+  if(S.lang !== L.lang) I18N.setLang(S.lang);
+}
+async function syncAfterSignIn(first){
+  try {
+    const c = await AUTH.pull();
+    if(c && c.data && (first || c.at > (S._savedAt||0))) mergeCloud(c.data);
+    S._acctAsked = true;
+    if(!S.name && AUTH.user && AUTH.user.user_metadata) S.name = AUTH.user.user_metadata.name || AUTH.user.user_metadata.full_name || '';
+    save(); if(S.onboarded) await AUTH.push(S);
+    syncNativeReminders && syncNativeReminders();
+  } catch(e){ toast(e.message); }
+}
+AUTH.on(async ev => {
+  if(ev==='ready' && AUTH.user){ await syncAfterSignIn(false); render(); }
+  if(ev==='signed-in'){ await syncAfterSignIn(true); closeSheet(); toast(`✓ Welcome${S.name?', '+S.name:''}! Your progress is saved to your account.`); render(); }
+  if(ev==='signed-out' || ev==='deleted') render();
+  if(ev==='recovery') openAccount('newpw');
+  if(ev==='synced' && $('#syncLbl')) $('#syncLbl').textContent = 'Last saved to your account at ' + new Date(AUTH.lastSync).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+});
+
 /* ---- Reminders ---- */
 const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function renderRemind(){
@@ -770,6 +984,7 @@ function renderMe(){
   const moods = Object.entries(S.checkins).sort().slice(-14);
   $('#view').innerHTML = `
     <h1 data-notr>${AGE_GROUPS[S.age].emoji} ${esc(S.name)}</h1>
+    ${accountCard()}
     <div class="card"><h3>Mood, last 14 days</h3>
       ${moods.length ? `<div class="row" style="align-items:flex-end;height:90px;gap:4px">${moods.map(([d,v])=>`<div title="${d}" style="flex:1;background:var(--accent2);border-radius:4px 4px 0 0;height:${(v.mood||0)*18}px"></div>`).join('')}</div>`:'<p class="muted">Check in on the Home tab to see your mood over time.</p>'}
     </div>
@@ -796,7 +1011,7 @@ function renderMe(){
       <label>Emergency numbers</label><button class="btn danger block" onclick="openSOS()" style="margin-bottom:12px">🚨 My country, state & county</button>
       <label>Theme</label><div class="chips" id="mth">${[['light','☀️ Light'],['dark','🌙 Dark'],['auto','📱 Match my phone']].map(([k,l])=>`<button class="chip ${S.theme===k?'on':''}" data-v="${k}">${l}</button>`).join('')}</div>
     </div>
-    <div class="card"><h3>Your data</h3><p class="small muted">Everything stays on this device. Nothing is uploaded.</p>
+    <div class="card"><h3>Your data</h3><p class="small muted">${AUTH.user ? (AUTH.user.demo ? 'Saved on this device, under your demo account.' : 'Saved on this device and backed up privately to your account. Only you can see it.') : 'Everything stays on this device. Nothing is uploaded.'}</p>
       <div class="row"><button class="btn alt" id="exp">Export backup</button><button class="btn danger" id="wipe">Erase everything</button></div></div>
     <button class="btn teal block" onclick="shareApp()">Share Rise 💛</button>`;
   $('#mn').onchange=e=>{ S.name=e.target.value.trim()||S.name; save(); };
@@ -1110,6 +1325,7 @@ if(Native && Native.LocalNotifications){
 S.streaks.forEach(s=>{ const d=days(s); if(MILESTONES.includes(d) && s.celebrated!==d){ s.celebrated=d; save();
   setTimeout(()=>{ playTune('ode_to_joy'); openSheet(`<div style="text-align:center"><div style="font-size:4em">🏆</div><h2>${d} day${d>1?'s':''}!</h2><p>${esc(s.name)}. You're proving you can.</p><button class="btn teal block" onclick="shareStreak('${s.id}')">Share your win</button><br><br><button class="btn alt block" onclick="closeSheet()">Keep going</button></div>`); },600); } });
 render();
+AUTH.init();
 </script>
 </body>
 </html>
