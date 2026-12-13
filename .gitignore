@@ -1,0 +1,18 @@
+# Dependencies and builds
+node_modules/
+dist/
+android/app/build/
+android/.gradle/
+ios/App/Pods/
+ios/App/build/
+
+# Private data and secrets (never commit these)
+server/data/
+.env
+.env.*
+!.env.example
+
+# System files
+.DS_Store
+Thumbs.db
+*.log

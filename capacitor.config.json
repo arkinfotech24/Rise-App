@@ -1,0 +1,11 @@
+{
+  "appId": "com.rise.lifesolutions",
+  "appName": "Rise",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#d97706",
+      "sound": "ode_to_joy.wav"
+    }
+  }
+}

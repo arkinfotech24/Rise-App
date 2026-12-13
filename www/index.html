@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e2a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Rise: daily support for life's challenges, breaking addictions, and building better habits.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Rise · Life Solutions</title>
+<meta name="claude:search" content="Rise is a self-help life companion app for all ages. People pick their challenges, track addiction-free streaks, get practical steps, and set reminders that play classical melodies with a matched verse from their own sacred text or words of wisdom. Warm paper-toned mobile layout with a bottom tab bar and a help button. Works in many languages.">
+<script>
+/* Optional: a LibreTranslate-compatible server so every language works on every device.
+   e.g. translateUrl:'https://your-translate-server.com/translate'. Leave empty to use on-device translation only. */
+window.RISE_CONFIG = {
+  translateUrl:'', translateKey:'',
+
+  /* ===== YOUR HOTLINE: fill these in before launch ===== */
+  hotline: {
+    name:     'Rise Support Hotline',
+    phone:    '',            // e.g. '+18005551234'  → "Call" button
+    sms:      '',            // e.g. '+18005551234'  → "Text" button
+    whatsapp: '',            // e.g. '18005551234'   → "WhatsApp" button (digits only)
+    chatUrl:  '',            // e.g. 'https://yourdomain.com/live-chat' → "Live chat" button
+    email:    '',            // e.g. 'help@yourdomain.com'
+    hours:    '24/7',
+  },
+
+  /* ===== AI ASSISTANT =====
+     Address of the Rise server's chat endpoint (see server/server.js).
+     When Rise is served by that server, '/api/chat' just works.
+     For the iOS/Android apps use the full address, e.g. 'https://yourdomain.com/api/chat'.
+     If empty or unreachable, the assistant still answers using the built-in offline guide. */
+  aiUrl:       '/api/chat',
+  callbackUrl: '/api/callback',   // "Ask the hotline to call me back" requests
+};
+</script>
+<script src="scripture.js"></script>
+<script src="i18n.js"></script>
+<script src="emergency.js"></script>
+<style>
+:root{
+  --bg:#f6f3ee; --card:#fff; --ink:#1e2a4a; --muted:#6b7280; --accent:#d97706; --accent2:#0f766e;
+  --danger:#b91c1c; --line:#e7e2d9; --fs:16px; --radius:20px;
+  --hero:linear-gradient(135deg,#f59e0b 0%,#ec4899 55%,#7c3aed 100%);
+  --shadow:0 8px 28px rgba(30,42,74,.08); --soft:#fbf7f1; --bubble:#efe9df;
+}
+body.dark{ --bg:#0b1020; --card:#151c33; --ink:#eef1f8; --muted:#94a0bb; --line:#26304f; --accent:#f59e0b; --accent2:#2dd4bf;
+  --hero:linear-gradient(135deg,#7c3aed 0%,#db2777 55%,#f59e0b 100%); --shadow:0 8px 28px rgba(0,0,0,.35); --soft:#11182c; --bubble:#1f2846; }
+body{transition:background .3s,color .3s}
+.bigcall{display:block;text-align:center;background:#dc2626;color:#fff!important;text-decoration:none;border-radius:20px;padding:16px;margin:12px 0 8px;font-size:1.25em;box-shadow:0 10px 26px rgba(220,38,38,.35)}
+.bigcall b{font-size:1.4em}.bigcall small{display:block;font-size:.62em;opacity:.9}
+.egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ebox{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px}
+.ebox span{display:block;font-size:.8em;color:var(--muted)}.ebox b{font-size:1.25em;color:#dc2626}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;margin:4px 0 8px}
+
+.hero{background:var(--hero);color:#fff;border-radius:26px;padding:22px 20px;margin:4px 0 14px;box-shadow:0 14px 36px rgba(219,39,119,.25);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero h1{margin:0;font-size:1.6em} .hero .sub{opacity:.9;font-size:.9em}
+.theme-btn{position:absolute;right:14px;top:14px;z-index:1;background:rgba(255,255,255,.22);border:0;color:#fff;border-radius:999px;width:44px;height:44px;font-size:1.25em;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.18);border-radius:16px;padding:10px;text-align:center;backdrop-filter:blur(6px)}
+.stat b{display:block;font-size:1.5em;line-height:1.1} .stat span{font-size:.75em;opacity:.95}
+.cta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin:14px 0}
+.cta .ico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6em;flex:none;background:linear-gradient(135deg,#0f766e,#2dd4bf);color:#fff}
+.cta .ico.hot{background:linear-gradient(135deg,#b91c1c,#f97316)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .4s}
+.tile .e{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--bubble)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;margin:10px 0 130px}
+.msg{max-width:86%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;line-height:1.45}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;box-shadow:var(--shadow)}
+.msg.sys{align-self:center;max-width:100%;background:var(--soft);border:1px dashed var(--line);font-size:.88em;text-align:center}
+.composer{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:15;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 12px 8px}
+.composer .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:6px 6px 6px 14px;box-shadow:var(--shadow)}
+.composer textarea{border:0;background:transparent;min-height:44px;max-height:140px;resize:none;padding:10px 0}
+.composer textarea:focus{outline:none}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.2em;cursor:pointer;flex:none}
+.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--muted);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.suggest{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}.suggest .chip{white-space:nowrap;flex:none}
+.hotbar{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+body.on-chat .sos{display:none}
+.mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:1.15em;cursor:pointer;flex:none}
+.mic.on{background:#dc2626;color:#fff;border-color:#dc2626;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 14px rgba(220,38,38,0)}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.duo{grid-template-columns:1fr}}
+.cta.ai.anita .ico{background:linear-gradient(135deg,#ec4899,#7c3aed);color:#fff}
+.cta.ai.caleb .ico{background:linear-gradient(135deg,#0ea5e9,#0f766e);color:#fff}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:9px 8px;border-radius:99px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:var(--shadow)}
+.seg button.on.a{background:linear-gradient(135deg,#ec4899,#7c3aed);color:#fff}
+.seg button.on.c{background:linear-gradient(135deg,#0ea5e9,#0f766e);color:#fff}
+.orbwrap{text-align:center;padding:14px 0 6px}
+.orb{width:120px;height:120px;border-radius:50%;border:0;cursor:pointer;font-size:46px;color:#fff;background:radial-gradient(circle at 30% 30%,#f9a8d4,#ec4899 45%,#7c3aed);box-shadow:0 12px 36px rgba(124,58,237,.45);transition:transform .2s}
+.orb.live{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(236,72,153,.55)}70%{box-shadow:0 0 0 26px rgba(236,72,153,0)}100%{box-shadow:0 0 0 0 rgba(236,72,153,0)}}
+.who{display:block;font-size:.72em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px;opacity:.75}
+.who.anita{color:#db2777}.who.caleb{color:#0284c7}
+.vbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 10px;cursor:pointer;font:inherit;font-size:.85em}
+.vbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.speak{border:0;background:transparent;cursor:pointer;font-size:.95em;opacity:.7;padding:4px 0 0}
+body.large{ --fs:20px; }
+body.xlarge{ --fs:24px; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+.verse,.quote{font-family:Georgia,"Iowan Old Style",serif}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Palatino Linotype",Palatino,Georgia,serif;line-height:1.2;margin:.2em 0 .4em}
+h1{font-size:1.7em} h2{font-size:1.3em} h3{font-size:1.1em}
+.app{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 190px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.muted{color:var(--muted)} .small{font-size:.85em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:.75em 1.3em;background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600;min-height:48px}
+.btn.alt{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.teal{background:var(--accent2);color:#fff}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.block{width:100%}
+.sos{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:20;border-radius:999px;padding:14px 20px;background:var(--danger);color:#fff;border:0;font-weight:700;box-shadow:0 6px 20px rgba(185,28,28,.4);min-height:52px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:10}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:.68em;color:var(--muted);padding:6px 2px;min-width:50px;flex:1;cursor:pointer}
+nav.tabs button span{font-size:1.6em;line-height:1.1}
+nav.tabs button.on{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;cursor:pointer;min-height:96px;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile .e{font-size:1.5em}
+.tile b{display:block;margin-top:4px}
+.big-num{font-size:2.6em;font-weight:700;color:var(--accent2);line-height:1}
+input[type=text],input[type=tel],input:not([type]),input[type=time],input[type=number],input[type=date],select,textarea{width:100%;padding:.7em .9em;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
+textarea{min-height:90px}
+label{display:block;margin:.6em 0 .25em;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.5em 1em;cursor:pointer;min-height:44px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ol.steps li{margin:.5em 0}
+.quote{font-style:italic;font-size:1.15em}
+.breath{width:200px;height:200px;margin:20px auto;border-radius:50%;background:radial-gradient(circle,#5eead4,#0f766e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.2em;transform:scale(.6);transition:transform 4s ease-in-out}
+.modal{position:fixed;inset:0;background:rgba(10,15,30,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 24px)}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;display:none;max-width:90%}
+.mood button{font-size:2em;background:none;border:0;cursor:pointer;padding:4px}
+.mood button.on{transform:scale(1.25)}
+.hidden{display:none!important}
+a{color:var(--accent2)}
+.verse{border-left:4px solid var(--accent);padding:4px 0 4px 14px;margin:8px 0}
+.verse .t{font-size:1.12em;font-style:italic}
+.verse .r{font-weight:700;margin-top:6px}
+.step-dots{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.step-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .step-dots i.on{background:var(--accent)}
+[dir=rtl] .verse{border-left:0;border-right:4px solid var(--accent);padding:4px 14px 4px 0}
+[dir=rtl] .sos{right:auto;left:16px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<main class="app" id="view"></main>
+<button class="sos" id="sosBtn" aria-label="Get help right now">🆘 Help</button>
+<nav class="tabs" id="tabs">
+  <button data-tab="home" class="on"><span>🏠</span>Home</button>
+  <button data-tab="solve"><span>🧭</span>Solutions</button>
+  <button data-tab="chat"><span>💬</span>Anita</button>
+  <button data-tab="track"><span>🔥</span>Streaks</button>
+  <button data-tab="remind"><span>🎻</span>Reminders</button>
+  <button data-tab="me"><span>⚙️</span>Me</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ===================== DATA ===================== */
+const AGE_GROUPS = {
+  kid:    { label:'Kid (6–12)',  emoji:'🧒' },
+  teen:   { label:'Teen (13–17)',emoji:'🧑‍🎤' },
+  adult:  { label:'Adult',       emoji:'🧑' },
+  senior: { label:'Senior (65+)',emoji:'🧓' },
+};
+
+// Each challenge lists which age groups see it.
+const CHALLENGES = [
+  { id:'screen', e:'📱', t:'Too much phone / social media', ages:['kid','teen','adult','senior'], addiction:true,
+    why:'Apps are designed to keep you scrolling. Cutting back gives you time, focus and better sleep.',
+    steps:['Turn off every notification except calls and messages from real people.','Move social apps off your home screen, or delete them for 7 days.','Charge your phone outside the bedroom. Use a cheap alarm clock.','Set one daily window for social media (e.g. 20 minutes after dinner).','When you reach for the phone, ask: "What do I actually want right now?"'],
+    alt:['Read 5 pages of a book','Call someone instead of texting','Walk around the block','Draw or doodle for 5 minutes'] },
+  { id:'gaming', e:'🎮', t:'Gaming too much', ages:['kid','teen','adult'], addiction:true,
+    why:'Games are fun, but when they push out sleep, school, work or people, it is time to take control.',
+    steps:['Decide your gaming hours before you start, and set a timer.','Stop at the end of a match, never "one more".','No gaming in the hour before bed.','Pick one offline hobby to try this week.','Tell a parent or friend your plan so they can cheer you on.'],
+    alt:['Build something with your hands','Play a sport or a board game','Learn a song on an instrument','Cook a snack'] },
+  { id:'smoking', e:'🚭', t:'Smoking / vaping', ages:['teen','adult','senior'], addiction:true,
+    why:'Cravings usually peak and pass within a few minutes. Every one you ride out makes the next one weaker.',
+    steps:['Pick a quit date within the next 2 weeks and tell people.','Throw away all cigarettes, vapes, lighters and pods.','Talk to a doctor or pharmacist about nicotine replacement or medication. It doubles your chances.','Learn your triggers (coffee, stress, friends) and plan a swap for each.','US: call 1-800-QUIT-NOW for free coaching.'],
+    alt:['Chew gum or a carrot stick','Drink a big glass of cold water','Do the 4-7-8 breathing exercise','Brush your teeth'] },
+  { id:'alcohol', e:'🍷', t:'Drinking too much', ages:['adult','senior'], addiction:true,
+    why:'Cutting back improves sleep, mood, money and health within weeks.',
+    steps:['Count your drinks honestly for one week.','Set alcohol-free days and keep none in the house.','Have a ready answer: "No thanks, I\'m taking a break."','If you drink heavily every day, do NOT stop suddenly alone. Withdrawal can be dangerous. Talk to a doctor first.','Try a support group: AA, SMART Recovery, or online communities.'],
+    alt:['Sparkling water with lime','Go to the gym or a class','Call a sober friend','Make tea and sit outside'] },
+  { id:'drugs', e:'💊', t:'Drugs or pills', ages:['teen','adult','senior'], addiction:true,
+    why:'Recovery is possible, and you don\'t have to do it alone. Professional help makes it safer.',
+    steps:['Reach out today: US SAMHSA Helpline 1-800-662-4357 (free, confidential, 24/7).','Talk to a doctor before stopping. Some withdrawals need medical care.','Never use alone. If you use opioids, keep naloxone (Narcan) nearby.','Remove contacts and places linked to using.','Build a team: one doctor, one counselor, one trusted person.'],
+    alt:['Call your support person','Go somewhere public and safe','Use the SOS breathing tool','Write down how you\'ll feel tomorrow'] },
+  { id:'gambling', e:'🎰', t:'Gambling / betting', ages:['adult','senior'], addiction:true,
+    why:'The house always wins long term. Blocking access is the single strongest step.',
+    steps:['Self-exclude from betting sites and casinos.','Install a gambling-block app on every device.','Hand control of extra money to a trusted person for now.','US: call 1-800-GAMBLER for free help.','Track money saved. Watch it grow in Streaks.'],
+    alt:['Play a free game with no money','Go for a run','Plan a real goal for the money','Call a friend'] },
+  { id:'porn', e:'🔒', t:'Porn / compulsive habits', ages:['adult'], addiction:true,
+    why:'Compulsive habits shrink the room for real connection. Breaking them restores energy and focus.',
+    steps:['Install a content blocker and give someone else the password.','No devices in the bedroom.','Notice the trigger (boredom, stress, late nights) and plan a swap.','Talk to a counselor; this is common and treatable.','Count your clean days in Streaks.'],
+    alt:['Cold shower','Push-ups or a walk','Leave the room','Call or message a friend'] },
+  { id:'food', e:'🍩', t:'Sugar / junk food / emotional eating', ages:['kid','teen','adult','senior'], addiction:true,
+    why:'Food is meant to fuel and comfort you, not control you. Small swaps add up.',
+    steps:['Eat regular meals so you\'re never starving.','Keep tempting snacks out of sight or out of the house.','Pause before eating: "Am I hungry, or bored, tired, sad?"','Drink water first.','If eating feels out of control, talk to a doctor. Support exists.'],
+    alt:['Fruit or yogurt','A glass of water','A 10-minute walk','Text a friend'] },
+  { id:'stress', e:'😮‍💨', t:'Stress & anxiety', ages:['kid','teen','adult','senior'],
+    why:'Your body\'s alarm is trying to protect you. You can teach it to calm down.',
+    steps:['Breathe out longer than you breathe in. Try the SOS breathing tool.','Write the worry down, then write one small thing you can do about it.','Move your body for 10 minutes every day.','Cut back on caffeine and late-night screens.','If anxiety stops you living your life, a counselor can really help.'],
+    alt:['5-4-3-2-1: name 5 things you see, 4 hear, 3 feel, 2 smell, 1 taste'] },
+  { id:'sleep', e:'😴', t:'Poor sleep', ages:['kid','teen','adult','senior'],
+    why:'Sleep fixes mood, memory, health and cravings. It is the cheapest medicine there is.',
+    steps:['Same wake-up time every day, even weekends.','Morning daylight for 10 minutes.','No caffeine after lunch.','Screens off 1 hour before bed. Use a Rise reminder!','If you can\'t sleep after 20 minutes, get up and read until sleepy.'],
+    alt:['Warm shower','Gentle stretching','Classical music on low'] },
+  { id:'lonely', e:'🤝', t:'Loneliness', ages:['kid','teen','adult','senior'],
+    why:'Feeling lonely is a signal, like hunger. It means you need connection, and that need can be met.',
+    steps:['Message one person today, just "thinking of you".','Join one regular group: a class, faith community, club, or volunteering.','Say hello to a neighbor or shopkeeper.','Schedule a weekly call with family or a friend (set a Rise reminder).','Help someone. Kindness creates connection.'],
+    alt:['Visit a library or community center','Adopt a plant or pet','Write a letter'] },
+  { id:'mood', e:'🌧️', t:'Feeling low / sad', ages:['kid','teen','adult','senior'],
+    why:'Hard feelings pass. Small actions help them pass faster.',
+    steps:['Do one tiny thing: open a window, drink water, shower.','Get outside, even for 5 minutes.','Talk to someone you trust about how you feel.','Write 3 things that went OK today.','If low mood lasts over 2 weeks, or you have thoughts of harming yourself, please reach out to a doctor or a crisis line now.'],
+    alt:['Tap 🆘 for immediate support'] },
+  { id:'money', e:'💰', t:'Money troubles', ages:['teen','adult','senior'],
+    why:'Clarity beats fear. Knowing your numbers is the first step to fixing them.',
+    steps:['Write every expense for 2 weeks.','List debts from highest interest to lowest.','Cancel one subscription you don\'t use.','Save a tiny amount automatically every payday.','Free non-profit credit counseling exists. Look up one near you.'],
+    alt:['Cook at home tonight','Sell one thing you don\'t need'] },
+  { id:'focus', e:'🎯', t:'Can\'t focus / procrastination', ages:['kid','teen','adult','senior'],
+    why:'Starting is the hardest part. Make starting tiny.',
+    steps:['Pick ONE task. Write it down.','Set a 25-minute timer. Phone in another room.','Break the task into a 2-minute first step.','Reward yourself after each focus block.','Work at your best energy time of day.'],
+    alt:['Tidy your desk for 2 minutes','Stand up and stretch'] },
+  { id:'bully', e:'🛡️', t:'Being bullied', ages:['kid','teen'],
+    why:'Bullying is never your fault. You deserve to be safe.',
+    steps:['Tell a trusted adult: parent, teacher, coach or counselor.','Save screenshots of online bullying, then block.','Stay near friends and adults you trust.','Stay calm and walk away. Don\'t fight back.','Keep telling until someone helps.'],
+    alt:['Talk to a friend','Do something you\'re good at'] },
+  { id:'health', e:'❤️', t:'Staying healthy & active', ages:['teen','adult','senior'],
+    why:'Daily movement is one of the strongest protections for body and mind at every age.',
+    steps:['Walk daily. Start with 10 minutes.','Drink water with every meal.','Take medications on time (set a Rise reminder).','See your doctor for regular check-ups.','Seniors: balance exercises reduce falls. Ask your doctor which are right for you.'],
+    alt:['Stretch during TV ads','Take the stairs'] },
+  { id:'grief', e:'🕊️', t:'Grief & loss', ages:['kid','teen','adult','senior'],
+    why:'Grief is love with nowhere to go. There is no right timeline.',
+    steps:['Let yourself feel it. Crying is healthy.','Keep simple routines: meals, sleep, a walk.','Talk about the person you lost with someone who knew them.','Grief support groups are free in many communities.','If grief makes daily life impossible for months, a counselor can help.'],
+    alt:['Write them a letter','Look at photos with family'] },
+];
+
+const QUOTES = [
+  ['The journey of a thousand miles begins with one step.','Lao Tzu'],
+  ['It does not matter how slowly you go as long as you do not stop.','Confucius'],
+  ['We suffer more often in imagination than in reality.','Seneca'],
+  ['You have power over your mind, not outside events.','Marcus Aurelius'],
+  ['Well done is better than well said.','Benjamin Franklin'],
+  ['Fall seven times, stand up eight.','Japanese proverb'],
+  ['Where there is love there is life.','Mahatma Gandhi'],
+  ['Courage is not the absence of fear, but acting in spite of it.','Proverb'],
+  ['Wherever you go, go with all your heart.','Confucius'],
+  ['Little by little, one travels far.','Spanish proverb'],
+  ['Act as if what you do makes a difference. It does.','William James'],
+  ['No act of kindness, no matter how small, is ever wasted.','Aesop'],
+];
+
+const DAILY_ACTIONS = {
+  kid:   ['Give someone a high five 🙌','Drink 3 glasses of water 💧','Play outside for 30 minutes 🌳','Read a story 📚','Help with a chore at home 🧹','Say thank you to a teacher 🍎'],
+  teen:  ['Phone-free for 1 hour 📵','Compliment someone sincerely','10-minute walk outside','Learn one new thing','Sleep before 11pm','Message a friend you miss'],
+  adult: ['Drink water before coffee','10 minutes of sunlight','Call a friend or family member','One thing off your to-do list','No screens 1 hour before bed','Do one kind thing anonymously'],
+  senior:['Morning stretch 🧘','Call a loved one ☎️','Short walk after a meal','Take medications on time 💊','Read or do a puzzle 🧩','Share a story with someone younger'],
+};
+
+// Public-domain classical melodies: [note, beats]
+const TUNES = {
+  ode_to_joy:   { name:'Ode to Joy (Beethoven)', bpm:150, n:[['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['F4',1],['E4',1],['D4',1],['C4',1],['C4',1],['D4',1],['E4',1],['E4',1.5],['D4',.5],['D4',2]] },
+  fur_elise:    { name:'Für Elise (Beethoven)', bpm:140, n:[['E5',.5],['D#5',.5],['E5',.5],['D#5',.5],['E5',.5],['B4',.5],['D5',.5],['C5',.5],['A4',1.5],['C4',.5],['E4',.5],['A4',.5],['B4',1.5],['E4',.5],['G#4',.5],['B4',.5],['C5',2]] },
+  canon_in_d:   { name:'Canon in D (Pachelbel)', bpm:90, n:[['F#5',1],['E5',1],['D5',1],['C#5',1],['B4',1],['A4',1],['B4',1],['C#5',1],['D5',2]] },
+  nachtmusik:   { name:'Eine kleine Nachtmusik (Mozart)', bpm:150, n:[['G5',1],['R',.5],['D5',.5],['G5',1],['R',.5],['D5',.5],['G5',.5],['D5',.5],['G5',.5],['B5',.5],['D6',2]] },
+  morning_mood: { name:'Morning Mood (Grieg)', bpm:120, n:[['G5',.5],['E5',.5],['D5',.5],['C5',.5],['D5',.5],['E5',.5],['G5',.5],['E5',.5],['D5',.5],['C5',.5],['D5',.25],['E5',.25],['D5',.25],['E5',.25],['G5',1],['E5',.5],['G5',.5],['A5',.5],['E5',.5],['A5',.5],['G5',.5],['E5',.5],['D5',.5],['C5',2]] },
+};
+
+/* ===================== STATE ===================== */
+const KEY = 'rise.v1';
+const defaults = { onboarded:false, name:'', age:'adult', text:'normal', dark:false, theme:'', chat:[], focus:[],
+  streaks:[], reminders:[], checkins:{}, actionsDone:{}, lastFired:{},
+  lang:'', faith:'', needs:[], heart:'', myVerses:[], verseOffset:0 };
+let S;
+try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){ S = {...defaults}; }
+if(!S.assistant) S.assistant = 'anita';   // 'anita' = voice assistant, 'caleb' = chatbot
+const BOT_NAME = w => (w||S.assistant)==='caleb' ? 'Caleb' : 'Anita';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+if(!S.lang) S.lang = I18N.deviceLang();
+if(!S.theme) S.theme = S.dark ? 'dark' : 'auto';
+I18N.setLang(S.lang);
+const today = () => new Date().toISOString().slice(0,10);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2600); }
+function applyPrefs(){
+  const sysDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = S.theme==='dark' || (S.theme==='auto' && sysDark);
+  document.body.classList.toggle('dark', dark);
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content = dark ? '#0b1020' : '#f6f3ee';
+  document.body.classList.toggle('on-chat', S.onboarded && tab==='chat');
+  document.body.classList.toggle('large', S.text==='large');
+  document.body.classList.toggle('xlarge', S.text==='xlarge');
+}
+const myChallenges = () => CHALLENGES.filter(c => c.ages.includes(S.age));
+
+/* ===================== MUSIC (Web Audio) ===================== */
+let ctx;
+function noteFreq(name){
+  if(name==='R') return 0;
+  const map={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+  const p=name.slice(0,-1), o=+name.slice(-1);
+  return 440*Math.pow(2,(12*(o+1)+map[p]-69)/12);
+}
+function playTune(key){
+  const tune = TUNES[key] || TUNES.ode_to_joy;
+  ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended') ctx.resume();
+  const beat = 60/tune.bpm; let t = ctx.currentTime + .05;
+  const master = ctx.createGain(); master.gain.value=.25; master.connect(ctx.destination);
+  for(const [n,b] of tune.n){
+    const d=b*beat, f=noteFreq(n);
+    if(f){
+      [1,2,3].forEach((h,i)=>{
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type='sine'; o.frequency.value=f*h;
+        const amp=[1,.35,.12][i];
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(amp,t+.01);
+        g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d,.25)*1.1);
+        o.connect(g).connect(master); o.start(t); o.stop(t+Math.max(d,.25)*1.2);
+      });
+    }
+    t+=d;
+  }
+}
+
+/* ===================== NATIVE BRIDGE (Capacitor) ===================== */
+const Native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+  ? window.Capacitor.Plugins : null;
+
+async function syncNativeReminders(){
+  if(!Native || !Native.LocalNotifications) return;
+  const LN = Native.LocalNotifications;
+  try{
+    await LN.requestPermissions();
+    // Android: one channel per tune so each plays its own classical sound
+    if(window.Capacitor.getPlatform()==='android'){
+      for(const k of Object.keys(TUNES)){
+        await LN.createChannel({ id:'rise_'+k, name:TUNES[k].name, importance:5, sound:k+'.wav', vibration:true });
+      }
+    }
+    const pending = await LN.getPending();
+    if(pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n=>({id:n.id})) });
+    // One-time notifications for the coming days (re-planned every time Rise opens), so each one
+    // carries a different verse. iOS allows 64 pending, so we stay under 60.
+    const active = S.reminders.filter(r=>r.on);
+    const horizon = Math.max(3, Math.min(14, Math.floor(60 / Math.max(1, active.length))));
+    const now = new Date(), list = [];
+    for(let k=0; k<horizon; k++){
+      const day = new Date(now); day.setDate(now.getDate()+k);
+      active.forEach((r,i)=>{
+        if(r.days && r.days.length && !r.days.includes(day.getDay())) return;
+        const [h,m] = r.time.split(':').map(Number);
+        const at = new Date(day); at.setHours(h,m,0,0); if(at<=now) return;
+        list.push({ r, i, at, id: 1000 + k*100 + i });
+      });
+    }
+    const notifs = await Promise.all(list.slice(0,60).map(async ({r,i,at,id})=>{
+      const v = reminderVerse(r, i, at);
+      const body = (await I18N.t(r.label)) + (v ? '\n' + await I18N.t(verseLine(v)) : '');
+      return { id, title:'🎻 Rise', body, schedule:{ at, allowWhileIdle:true },
+        sound: r.tune + '.wav', channelId:'rise_'+r.tune, extra:{ tune:r.tune, ref: v && v.ref } };
+    }));
+    if(notifs.length) await LN.schedule({ notifications:notifs });
+  }catch(e){ console.warn('native reminders', e); }
+}
+
+/* ===================== WEB REMINDER LOOP ===================== */
+/** The verse a reminder brings: matched to the user's answers, different each day. */
+function reminderVerse(r, i, when){
+  if(r.verse === false) return null;
+  return pickVerse(userNeeds(), Math.floor(when.getTime()/864e5)*7 + i);
+}
+async function webNotify(r){
+  playTune(r.tune);
+  const v = reminderVerse(r, S.reminders.indexOf(r), new Date());
+  toast('🎻 ' + r.label);
+  if(v) openSheet(`<div style="text-align:center;font-size:2.4em">🎻</div><h2 style="text-align:center" data-notr>${esc(r.label)}</h2>
+    ${verseHTML(v)}<br><button class="btn accent block" onclick="closeSheet()">Thank you 🙏</button>`);
+  if('Notification' in window && Notification.permission==='granted'){
+    try{
+      const reg = await navigator.serviceWorker?.getRegistration();
+      const body = (await I18N.t(r.label)) + (v ? '\n' + await I18N.t(verseLine(v)) : '');
+      const opts = { body, icon:'icon.svg', tag:'rise-'+r.id, vibrate:[200,100,200] };
+      reg ? reg.showNotification('🎻 Rise reminder', opts) : new Notification('🎻 Rise reminder', opts);
+    }catch(e){}
+  }
+}
+function checkReminders(){
+  if(Native) return; // native app uses OS scheduling
+  const now=new Date(), hm=now.toTimeString().slice(0,5), d=now.getDay(), key=today();
+  S.reminders.forEach(r=>{
+    if(!r.on || r.time!==hm) return;
+    if(r.days && r.days.length && !r.days.includes(d)) return;
+    if(S.lastFired[r.id]===key+hm) return;
+    S.lastFired[r.id]=key+hm; save(); webNotify(r);
+  });
+}
+setInterval(checkReminders, 15000);
+
+/* ===================== VIEWS ===================== */
+let tab='home';
+function render(){
+  applyPrefs();
+  if(!S.onboarded) return renderOnboarding();
+  $('#tabs').classList.remove('hidden'); $('#sosBtn').classList.remove('hidden');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  const old=$('#composer'); if(old) old.remove();
+  ({home:renderHome, solve:renderSolve, chat:renderChat, track:renderTrack, remind:renderRemind, me:renderMe})[tab]();
+  if(tab!=='chat'){ window.scrollTo(0,0); VOICE.stop(); }
+}
+
+function langOptions(sel){
+  return LANGS.map(c=>`<option value="${c}" ${c===sel?'selected':''} data-notr>${esc(I18N.name(c))}${c==='en'?'':' · '+esc(I18N.name(c,'en'))}</option>`).join('');
+}
+function bindLang(id, after){
+  $(id).onchange = async e => { S.lang = e.target.value; save(); toast('🌐'); await I18N.setLang(S.lang); after(); langNote(); };
+}
+function langNote(){
+  const c = I18N.coverage();
+  if(c==='menus') toast('Menus translated. For every word, use Chrome on a computer, the Rise phone app, or add a translation server.');
+  if(c==='full') toast('✓ ' + I18N.engineName());
+}
+function renderOnboarding(){
+  $('#tabs').classList.add('hidden'); $('#sosBtn').classList.add('hidden');
+  if(window._obStep===2) return renderOnboardingFaith();
+  $('#view').innerHTML = `
+    <div style="text-align:center;margin-top:30px">
+      <div style="font-size:3.5em">🌅</div>
+      <h1>Welcome to Rise</h1>
+      <p class="muted">Small daily steps for any challenge you're facing. For every age, every person.</p>
+      <div class="step-dots"><i class="on"></i><i></i></div>
+    </div>
+    <div class="card">
+      <label for="obLang">🌐 Language</label>
+      <select id="obLang">${langOptions(S.lang)}</select>
+      <label for="obName">What should we call you?</label>
+      <input type="text" id="obName" placeholder="Your first name" maxlength="30">
+      <label>Which fits you best?</label>
+      <div class="chips" id="obAge">${Object.entries(AGE_GROUPS).map(([k,v])=>`<button class="chip ${k===S.age?'on':''}" data-v="${k}">${v.emoji} ${v.label}</button>`).join('')}</div>
+      <label>Text size</label>
+      <div class="chips" id="obText">
+        <button class="chip ${S.text==='normal'?'on':''}" data-v="normal">Normal</button>
+        <button class="chip ${S.text==='large'?'on':''}" data-v="large" style="font-size:1.15em">Large</button>
+        <button class="chip ${S.text==='xlarge'?'on':''}" data-v="xlarge" style="font-size:1.3em">Extra large</button>
+      </div>
+      <br><button class="btn accent block" id="obGo">Next →</button>
+    </div>`;
+  bindLang('#obLang', ()=>render());
+  const pick = (id, prop) => $(id).onclick = e => { const b=e.target.closest('.chip'); if(!b) return;
+    S[prop]=b.dataset.v; if(prop==='age' && S.age==='senior' && S.text==='normal') S.text='large'; renderOnboarding(); $('#obName').value=window._obName||''; };
+  pick('#obAge','age'); pick('#obText','text');
+  $('#obName').oninput = e => window._obName = e.target.value;
+  $('#obName').value = window._obName || '';
+  $('#obGo').onclick = () => {
+    S.name = ($('#obName').value||'').trim() || 'Friend'; window._obStep = 2; save(); render();
+  };
+}
+
+/* Step 2: the questionnaire that picks verses and solutions */
+function faithChips(sel){ return Object.entries(FAITHS).map(([k,v])=>`<button class="chip ${k===sel?'on':''}" data-v="${k}">${v.emoji} ${esc(v.label)}</button>`).join(''); }
+function needChips(sel){ return Object.entries(NEEDS).map(([k,v])=>`<button class="chip ${sel.includes(k)?'on':''}" data-v="${k}">${v.e} ${esc(v.label)}</button>`).join(''); }
+function bindMulti(id, arr){ $(id).onclick = e => { const b=e.target.closest('.chip'); if(!b) return; const k=b.dataset.v, i=arr.indexOf(k); i<0?arr.push(k):arr.splice(i,1); b.classList.toggle('on'); }; }
+function bindSingle(id, prop, after){ $(id).onclick = e => { const b=e.target.closest('.chip'); if(!b) return; S[prop]=b.dataset.v;
+  $(id).querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===b)); after && after(); }; }
+function renderOnboardingFaith(){
+  $('#view').innerHTML = `
+    <div style="text-align:center;margin-top:20px"><div style="font-size:3em">📖</div>
+      <h1>A word for your journey</h1>
+      <p class="muted">Rise sends you a passage from <b>your own</b> sacred book, or words of wisdom, matched to what you're going through.</p>
+      <div class="step-dots"><i></i><i class="on"></i></div></div>
+    <div class="card">
+      <label>Your faith or beliefs</label>
+      <div class="chips" id="obFaith">${faithChips(S.faith)}</div>
+      <label style="margin-top:16px">What's on your heart? <span class="muted small">(pick any)</span></label>
+      <div class="chips" id="obNeeds">${needChips(S.needs)}</div>
+      <label for="obHeart" style="margin-top:16px">In your own words <span class="muted small">(optional, stays on your phone)</span></label>
+      <textarea id="obHeart" placeholder="e.g. I'm trying to stop drinking and I feel alone">${esc(S.heart||'')}</textarea>
+      <label for="obTime" style="margin-top:16px">Send me a verse with music each day at</label>
+      <input type="time" id="obTime" value="08:00">
+      <br><br><button class="btn accent block" id="obGo">Let's rise ☀️</button>
+      <button class="btn alt block" id="obBack" style="margin-top:10px">← Back</button>
+    </div>`;
+  bindSingle('#obFaith','faith'); bindMulti('#obNeeds', S.needs);
+  $('#obBack').onclick = () => { window._obStep = 1; render(); };
+  $('#obGo').onclick = async () => {
+    const txt = $('#obHeart').value.trim(); S.heart = txt;
+    if(!S.faith) S.faith = 'none';
+    needsFromText(txt).forEach(n => S.needs.includes(n) || S.needs.push(n));
+    challengesFromText(txt).forEach(c => S.focus.includes(c) || S.focus.push(c));
+    S.onboarded = true;
+    if(!S.reminders.length){
+      const [m, n] = await Promise.all([I18N.t('Good morning! One small step today 🌅'), I18N.t('Wind down: screens off, rest well 🌙')]);
+      S.reminders.push({ id:uid(), label:m, time:$('#obTime').value||'08:00', tune:'morning_mood', days:[], on:true, verse:true });
+      S.reminders.push({ id:uid(), label:n, time:'21:30', tune:'canon_in_d', days:[], on:true, verse:true });
+    }
+    save(); syncNativeReminders(); render();
+    if(soundsLikeCrisis(txt)) openSOS(true);
+  };
+}
+
+/* ---- Verse display ---- */
+function readLink(v){
+  const f = faithKey(), r = encodeURIComponent(v.ref);
+  if(f==='christian') return `https://www.biblegateway.com/passage/?search=${r}&version=WEB`;
+  if(f==='muslim'){ const m=v.ref.match(/(\d+):(\d+)/); return m ? `https://quran.com/${m[1]}/${m[2]}` : ''; }
+  if(f==='jewish') return `https://www.sefaria.org/search?q=${r}`;
+  return '';
+}
+function verseHTML(v){
+  const fi = faithInfo(), link = readLink(v);
+  return `<div class="verse"><div class="t">“${esc(v.text)}”</div>
+    <div class="r">${esc(v.ref)}</div>
+    <div class="muted small">${fi.emoji} ${esc(fi.book)}${fi.src?' · '+esc(fi.src):''}${I18N.coverage()==='full'?' · machine-translated':''}
+    ${link?` · <a href="${link}" target="_blank" rel="noopener">Read in full</a>`:''}</div></div>`;
+}
+window.anotherVerse = () => { S.verseOffset = (S.verseOffset||0) + 1; save(); renderHome(); };
+window.shareVerse = () => { const v = dailyVerse(S.verseOffset); share(`“${v.text}” — ${v.ref}\n\nA word for today from Rise 💛`); };
+
+/* "Tell me what's going on": free text → crisis check → matching verse + practical steps */
+function openAsk(){
+  openSheet(`<div class="row" style="justify-content:space-between"><h2>Tell me what's going on</h2><button class="btn alt" onclick="closeSheet()">Close</button></div>
+    <p class="muted">Write it how you'd say it to a friend. It stays on your phone.</p>
+    <textarea id="askT" placeholder="e.g. I keep scrolling until 2am and I'm exhausted"></textarea>
+    <br><br><button class="btn accent block" id="askGo">Find a word and a way forward</button>
+    <div id="askOut"></div>`);
+  $('#askGo').onclick = () => {
+    const txt = $('#askT').value.trim(); if(!txt) return toast('Write a few words first');
+    if(soundsLikeCrisis(txt)) return openSOS(true);
+    const needs = needsFromText(txt), ch = challengesFromText(txt).map(id=>CHALLENGES.find(c=>c.id===id)).filter(Boolean);
+    const v = pickVerse(needs.length ? needs : userNeeds());
+    $('#askOut').innerHTML = `<h3 style="margin-top:20px">A word for you</h3>${verseHTML(v)}
+      ${ch.length ? `<h3 style="margin-top:18px">Your steps</h3>${ch.slice(0,2).map(c=>`<div class="card" style="margin:8px 0"><b>${c.e} ${esc(c.t)}</b>
+        <ol class="steps">${c.steps.slice(0,3).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+        <button class="btn alt" onclick="openChallenge('${c.id}')">See all steps</button></div>`).join('')}`
+        : `<p class="muted">Browse <a href="#" onclick="closeSheet();tab='solve';render();return false">Solutions</a> for practical steps.</p>`}
+      <button class="btn teal block" id="askRem">Remind me daily with a verse 🎻</button>`;
+    $('#askRem').onclick = () => { needs.forEach(n => S.needs.includes(n) || S.needs.push(n)); save(); closeSheet(); tab='remind'; render();
+      openReminderEditor({ label: ch[0] ? `${ch[0].e} ${ch[0].steps[0]}` : 'You are not alone. One step at a time 💛', time:'09:00', tune:'ode_to_joy', days:[], on:true, verse:true }); };
+  };
+}
+
+function greeting(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+
+function renderHome(){
+  const dayIdx = Math.floor(Date.now()/864e5);
+  const q = QUOTES[dayIdx % QUOTES.length];
+  const acts = DAILY_ACTIONS[S.age];
+  const doneToday = S.actionsDone[today()] || [];
+  const ci = S.checkins[today()];
+  const top = S.streaks.slice().sort((a,b)=>days(b)-days(a))[0];
+  const dark = document.body.classList.contains('dark');
+  const winPct = Math.round(doneToday.length/acts.length*100);
+  const moodE = ci && ci.mood ? ['😞','😕','😐','🙂','😄'][ci.mood-1] : '—';
+  const hl = RISE_CONFIG.hotline||{}, hasHot = !!(hl.phone||hl.sms||hl.whatsapp||hl.chatUrl);
+  $('#view').innerHTML = `
+    <section class="hero">
+      <button class="theme-btn" id="thq" aria-label="Switch light or dark">${dark?'☀️':'🌙'}</button>
+      <div class="sub">${new Date().toLocaleDateString(S.lang||undefined,{weekday:'long',month:'long',day:'numeric'})}</div>
+      <h1><span>${greeting()}</span>, <span data-notr>${esc(S.name)}</span></h1>
+      <div class="sub">One small step today is enough.</div>
+      <div class="stats">
+        <div class="stat"><b>${top?days(top):0}</b><span>days strong</span></div>
+        <div class="stat"><b>${doneToday.length}/${acts.length}</b><span>wins today</span></div>
+        <div class="stat"><b>${moodE}</b><span>mood</span></div>
+      </div>
+    </section>
+
+    <div class="duo">
+      <button class="cta ai anita" onclick="openAssistant('anita')"><div class="ico">🎙️</div>
+        <div><b>Talk to Anita</b><div class="muted small">Your voice assistant · speaks with your country's accent</div></div></button>
+      <button class="cta ai caleb" onclick="openAssistant('caleb')"><div class="ico">💬</div>
+        <div><b>Chat with Caleb</b><div class="muted small">Type it out with your chat guide, any language</div></div></button>
+    </div>
+    ${true?`<button class="cta" onclick="openHotline()"><div class="ico hot">📞</div>
+      <div><b>Talk to a real person</b><div class="muted small" data-notr>${esc(hl.name||'Our hotline')}${hl.hours?' · '+esc(hl.hours):''}</div></div></button>`:''}
+
+    <div class="card">
+      <h3>📖 A word for you</h3>
+      ${verseHTML(dailyVerse(S.verseOffset))}
+      <div class="row" style="margin-top:10px"><button class="btn alt" onclick="anotherVerse()">↻ Another one</button><button class="btn alt" onclick="shareVerse()">Share</button></div>
+      <button class="btn accent block" style="margin-top:12px" onclick="openAsk()">💬 Tell me what's going on</button>
+    </div>
+    ${S.faith==='none'||S.faith==='spiritual'||S.faith==='other' ? '' : `<div class="card"><div class="quote">"${esc(q[0])}"</div><div class="muted small">— ${esc(q[1])}</div></div>`}
+
+    <div class="card">
+      <h3>How are you feeling?</h3>
+      <div class="mood row" id="mood" style="flex-wrap:nowrap;justify-content:space-between">${['😞','😕','😐','🙂','😄'].map((m,i)=>`<button data-v="${i+1}" class="${ci&&ci.mood===i+1?'on':''}" aria-label="mood ${i+1}">${m}</button>`).join('')}</div>
+      ${ci && ci.mood<=2 ? `<p>Thank you for being honest. Hard days pass. <a href="#" id="toSolveMood">Here are some ideas</a>, or tap 🆘 to talk to someone.</p>`:''}
+    </div>
+
+    ${top ? `<div class="card"><div class="muted small">Your longest streak</div><div class="row" style="justify-content:space-between">
+      <div><div class="big-num">${days(top)}</div><div>days ${esc(top.name)}</div></div>
+      <button class="btn alt" onclick="shareStreak('${top.id}')">Share 🎉</button></div></div>` : ''}
+
+    <div class="card">
+      <h3>Today's small wins</h3>
+      ${acts.map((a,i)=>`<label class="list-item" style="font-weight:400;margin:0"><span>${esc(a)}</span>
+        <input type="checkbox" data-i="${i}" ${doneToday.includes(i)?'checked':''} style="width:26px;height:26px"></label>`).join('')}
+      <div class="bar"><i style="width:${winPct}%"></i></div><p class="muted small">${doneToday.length}/${acts.length} done today</p>
+    </div>
+
+    <div class="card">
+      <h3>Quick tools</h3>
+      <div class="grid">
+        <button class="tile" onclick="openBreathing()"><div class="e">🌬️</div><b>Calm breathing</b><span class="muted small">1 minute</span></button>
+        <button class="tile" onclick="openUrge()"><div class="e">🌊</div><b>Ride out a craving</b><span class="muted small">Urge surfing</span></button>
+        <button class="tile" onclick="openJournal()"><div class="e">📝</div><b>Gratitude note</b><span class="muted small">3 good things</span></button>
+        <button class="tile" onclick="playTune(Object.keys(TUNES)[Math.floor(Math.random()*5)])"><div class="e">🎼</div><b>Play a classic</b><span class="muted small">Instant calm</span></button>
+      </div>
+    </div>
+    <button class="btn teal block" onclick="shareApp()">Invite someone who needs this 💛</button>`;
+  $('#thq').onclick = () => { S.theme = dark ? 'light' : 'dark'; save(); applyPrefs(); renderHome(); };
+  $('#mood').onclick = e => { const b=e.target.closest('button'); if(!b) return;
+    S.checkins[today()] = { ...(S.checkins[today()]||{}), mood:+b.dataset.v }; save(); renderHome(); };
+  const l=$('#toSolveMood'); if(l) l.onclick=e=>{e.preventDefault(); openChallenge('mood');};
+  document.querySelectorAll('#view input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
+    const i=+cb.dataset.i, arr=S.actionsDone[today()]||[];
+    S.actionsDone[today()] = cb.checked ? [...new Set([...arr,i])] : arr.filter(x=>x!==i);
+    save(); if(cb.checked) toast('Nice! Every small win counts ✨'); renderHome();
+  });
+}
+
+function renderSolve(){
+  const list = myChallenges();
+  $('#view').innerHTML = `
+    <h1>What are you facing?</h1>
+    <p class="muted">Pick anything. Each one gives you clear steps you can start today.</p>
+    <input type="text" id="search" placeholder="Search… (e.g. sleep, vaping, lonely)">
+    <h3 style="margin-top:20px">Break free from habits</h3>
+    <div class="grid" id="gA">${list.filter(c=>c.addiction).map(tile).join('')}</div>
+    <h3 style="margin-top:20px">Life challenges</h3>
+    <div class="grid" id="gB">${list.filter(c=>!c.addiction).map(tile).join('')}</div>
+    <p class="muted small" style="margin-top:24px">Rise offers general self-help, not medical advice. For health or safety concerns, please contact a professional.</p>`;
+  $('#search').oninput = e => { const q=e.target.value.toLowerCase();
+    document.querySelectorAll('.tile[data-id]').forEach(t=>t.classList.toggle('hidden', !t.textContent.toLowerCase().includes(q))); };
+  document.querySelectorAll('.tile[data-id]').forEach(t=>t.onclick=()=>openChallenge(t.dataset.id));
+}
+const tile = c => `<button class="tile" data-id="${c.id}"><div class="e">${c.e}</div><b>${esc(c.t)}</b></button>`;
+
+function openChallenge(id){
+  const c = CHALLENGES.find(x=>x.id===id);
+  openSheet(`
+    <div class="row" style="justify-content:space-between"><div style="font-size:2.4em">${c.e}</div><button class="btn alt" onclick="closeSheet()">Close</button></div>
+    <h2>${esc(c.t)}</h2>
+    <p>${esc(c.why)}</p>
+    <h3>Your steps</h3>
+    <ol class="steps">${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <h3>When the urge or worry hits, try:</h3>
+    <div class="chips">${c.alt.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div>
+    <br>
+    ${c.addiction ? `<button class="btn teal block" id="startStreak">Start a streak for this 🔥</button><br><br>`:''}
+    <button class="btn alt block" id="addRem">Remind me daily with music 🎻</button>`);
+  const ss=$('#startStreak'); if(ss) ss.onclick=()=>{ addStreak('free from '+c.t.toLowerCase().split(' /')[0], today(), 0); closeSheet(); tab='track'; render(); toast('Streak started. You\'ve got this! 💪'); };
+  $('#addRem').onclick=()=>{ closeSheet(); tab='remind'; render(); openReminderEditor({ label:`${c.e} ${c.steps[0]}`, time:'09:00', tune:'ode_to_joy', days:[], on:true }); };
+}
+
+/* ---- Streaks ---- */
+function days(s){ return Math.max(0, Math.floor((Date.now() - new Date(s.start+'T00:00').getTime())/864e5)); }
+const MILESTONES=[1,3,7,14,30,60,90,180,365];
+function addStreak(name,start,cost){ S.streaks.push({ id:uid(), name, start, cost:+cost||0, best:0 }); save(); }
+function renderTrack(){
+  $('#view').innerHTML = `
+    <h1>Your streaks 🔥</h1>
+    <p class="muted">Every day counts. If you slip, you haven't failed. Reset and keep going; what you learned stays.</p>
+    ${S.streaks.length ? S.streaks.map(s=>{
+      const d=days(s), next=MILESTONES.find(m=>m>d)||d+100, saved=(d*s.cost).toFixed(2);
+      return `<div class="card">
+        <div class="row" style="justify-content:space-between"><b data-notr>${esc(s.name)}</b><span class="muted small">since ${s.start}</span></div>
+        <div class="big-num" style="margin:8px 0">${d} <span style="font-size:.4em">days</span></div>
+        <div style="height:10px;background:var(--line);border-radius:9px;overflow:hidden"><div style="height:100%;width:${Math.min(100,d/next*100)}%;background:var(--accent)"></div></div>
+        <p class="small muted">${next-d} days to your ${next}-day milestone${s.cost?` · <b>${saved}</b> saved`:''}${s.best?` · best: ${s.best}`:''}</p>
+        <div class="row">
+          <button class="btn alt" onclick="shareStreak('${s.id}')">Share 🎉</button>
+          <button class="btn alt" onclick="resetStreak('${s.id}')">I slipped, restart</button>
+          <button class="btn alt" onclick="delStreak('${s.id}')" aria-label="Delete">🗑️</button>
+        </div></div>`;}).join('') : `<div class="card"><p>No streaks yet. Start one for any habit you want to break or build.</p></div>`}
+    <div class="card">
+      <h3>New streak</h3>
+      <label for="sn">What are you working on?</label><input type="text" id="sn" placeholder="e.g. smoke-free, no gambling, daily walk">
+      <label for="sd">Start date</label><input type="date" id="sd" value="${today()}" max="${today()}">
+      <label for="sc">Money saved per day (optional)</label><input type="number" id="sc" min="0" step="0.5" placeholder="e.g. 10">
+      <br><br><button class="btn accent block" id="addS">Start streak</button>
+    </div>`;
+  $('#addS').onclick=()=>{ const n=$('#sn').value.trim(); if(!n) return toast('Give your streak a name');
+    addStreak(n, $('#sd').value||today(), $('#sc').value); renderTrack(); toast('Streak started 🔥'); };
+}
+window.resetStreak = id => { const s=S.streaks.find(x=>x.id===id); s.best=Math.max(s.best||0, days(s)); s.start=today(); save(); renderTrack();
+  openSheet(`<h2>That took courage 💛</h2><p>A slip is information, not failure. Ask yourself:</p><ol class="steps"><li>What triggered it?</li><li>What could I do differently next time?</li><li>Who can I tell, so I'm not carrying this alone?</li></ol><p>Your best run was <b>${s.best} days</b>. You've done it before; you can do it again.</p><button class="btn accent block" onclick="closeSheet()">I'm starting again</button>`); };
+window.delStreak = id => confirmInline('Delete this streak?', ()=>{ S.streaks=S.streaks.filter(x=>x.id!==id); save(); renderTrack(); });
+function confirmInline(msg, yes){
+  openSheet(`<h2>${esc(msg)}</h2><div class="row"><button class="btn danger" id="cfY" style="flex:1">Yes</button><button class="btn alt" style="flex:1" onclick="closeSheet()">Cancel</button></div>`);
+  $('#cfY').onclick = () => { closeSheet(); yes(); };
+}
+window.delMyVerse = i => { S.myVerses.splice(i,1); save(); syncNativeReminders(); renderMe(); };
+
+/* ---- Reminders ---- */
+const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function renderRemind(){
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  $('#view').innerHTML = `
+    <h1>Reminders 🎻</h1>
+    <p class="muted">Gentle nudges, each with its own classical melody.</p>
+    ${!Native && perm!=='granted' ? `<div class="card"><p>Allow notifications so reminders can reach you.</p><button class="btn teal" id="perm">Allow notifications</button>
+      <p class="small muted">On the web, reminders ring while Rise is open. Install the iOS or Android app for reminders that ring even when the app is closed.</p></div>`:''}
+    ${S.reminders.map(r=>`<div class="card"><div class="list-item" style="border:0;padding:0">
+      <div><div style="font-size:1.5em;font-weight:700">${r.time}</div><div data-notr>${esc(r.label)}</div>
+      <div class="muted small">🎼 ${TUNES[r.tune].name} · ${r.days&&r.days.length? r.days.map(d=>DAY_NAMES[d]).join(', ') : 'Every day'}${r.verse!==false?' · 📖 with a verse':''}</div></div>
+      <input type="checkbox" ${r.on?'checked':''} data-id="${r.id}" class="tog" style="width:28px;height:28px" aria-label="On/off"></div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" onclick="playTune('${r.tune}')">▶︎ Preview</button>
+      <button class="btn alt" onclick="editRem('${r.id}')">Edit</button><button class="btn alt" onclick="delRem('${r.id}')">🗑️</button></div></div>`).join('')}
+    <button class="btn accent block" id="newRem">+ New reminder</button>`;
+  const p=$('#perm'); if(p) p.onclick=async()=>{ await Notification.requestPermission(); renderRemind(); };
+  document.querySelectorAll('.tog').forEach(t=>t.onchange=()=>{ S.reminders.find(r=>r.id===t.dataset.id).on=t.checked; save(); syncNativeReminders(); });
+  $('#newRem').onclick=()=>openReminderEditor({ label:'', time:'12:00', tune:'ode_to_joy', days:[], on:true, verse:true });
+}
+window.editRem = id => openReminderEditor(S.reminders.find(r=>r.id===id));
+window.delRem = id => { S.reminders=S.reminders.filter(r=>r.id!==id); save(); syncNativeReminders(); renderRemind(); };
+function openReminderEditor(r){
+  const sel=new Set(r.days||[]);
+  openSheet(`<h2>${r.id?'Edit':'New'} reminder</h2>
+    <label for="rl">Message</label><input type="text" id="rl" value="${esc(r.label)}" placeholder="e.g. Take a deep breath 🌿" maxlength="80">
+    <div class="chips" style="margin-top:8px">${['Drink water 💧','Take medicine 💊','Call family ☎️','Go for a walk 🚶','Breathe & reset 🌬️','Bedtime, phone away 🌙'].map(s=>`<button class="chip sugg">${s}</button>`).join('')}</div>
+    <label for="rt">Time</label><input type="time" id="rt" value="${r.time}">
+    <label>Days (none = every day)</label>
+    <div class="chips" id="rd">${DAY_NAMES.map((d,i)=>`<button class="chip ${sel.has(i)?'on':''}" data-d="${i}">${d}</button>`).join('')}</div>
+    <label for="rm">Classical melody</label>
+    <div class="row" style="flex-wrap:nowrap"><select id="rm">${Object.entries(TUNES).map(([k,v])=>`<option value="${k}" ${k===r.tune?'selected':''}>${v.name}</option>`).join('')}</select>
+    <button class="btn alt" id="rp">▶︎</button></div>
+    <label class="list-item" style="margin-top:12px"><span>📖 Include a ${esc(faithInfo().book==='Words of wisdom'?'word of wisdom':'verse from the '+faithInfo().book)}</span>
+      <input type="checkbox" id="rv" ${r.verse!==false?'checked':''} style="width:26px;height:26px"></label>
+    <br><div class="row"><button class="btn accent" id="rs" style="flex:1">Save</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>`);
+  document.querySelectorAll('.sugg').forEach(b=>b.onclick=()=>$('#rl').value=b.textContent);
+  $('#rd').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const d=+b.dataset.d; sel.has(d)?sel.delete(d):sel.add(d); b.classList.toggle('on'); };
+  $('#rp').onclick=()=>playTune($('#rm').value);
+  $('#rs').onclick=()=>{
+    const data={ label:$('#rl').value.trim()||'Time for a small step ✨', time:$('#rt').value||'12:00', tune:$('#rm').value, days:[...sel].sort(), on:true, verse:$('#rv').checked };
+    if(r.id) Object.assign(S.reminders.find(x=>x.id===r.id), data); else S.reminders.push({ id:uid(), ...data });
+    save(); syncNativeReminders(); closeSheet(); renderRemind(); toast('Reminder saved 🎻');
+  };
+}
+
+/* ---- Me / settings ---- */
+function renderMe(){
+  const moods = Object.entries(S.checkins).sort().slice(-14);
+  $('#view').innerHTML = `
+    <h1 data-notr>${AGE_GROUPS[S.age].emoji} ${esc(S.name)}</h1>
+    <div class="card"><h3>Mood, last 14 days</h3>
+      ${moods.length ? `<div class="row" style="align-items:flex-end;height:90px;gap:4px">${moods.map(([d,v])=>`<div title="${d}" style="flex:1;background:var(--accent2);border-radius:4px 4px 0 0;height:${(v.mood||0)*18}px"></div>`).join('')}</div>`:'<p class="muted">Check in on the Home tab to see your mood over time.</p>'}
+    </div>
+    <div class="card">
+      <label for="mlang">🌐 Language</label><select id="mlang">${langOptions(S.lang)}</select>
+      ${I18N.coverage()==='menus'?`<p class="small muted">Menus are translated. For every word in this language, open Rise in Chrome on a computer, use the Rise phone app, or ask the app owner to add a translation server.</p>`:''}
+    </div>
+    <div class="card">
+      <h3>📖 Faith & wisdom</h3>
+      <label>Your faith or beliefs</label><div class="chips" id="mf">${faithChips(S.faith)}</div>
+      <label style="margin-top:14px">What's on your heart?</label><div class="chips" id="mneeds">${needChips(S.needs)}</div>
+      <h3 style="margin-top:18px">Your own passages</h3>
+      <p class="small muted">Add verses from your own book or translation. Rise will include them in your daily words and reminders.</p>
+      ${(S.myVerses||[]).map((v,i)=>`<div class="list-item"><div data-notr><i>“${esc(v.text)}”</i><br><b>${esc(v.ref)}</b></div><button class="btn alt" onclick="delMyVerse(${i})">🗑️</button></div>`).join('')}
+      <label for="mvt">Passage</label><textarea id="mvt" placeholder="Paste or type the verse"></textarea>
+      <label for="mvr">Reference</label><input type="text" id="mvr" placeholder="e.g. Psalm 23:1">
+      <label for="mvn">Helps with</label><select id="mvn">${Object.entries(NEEDS).map(([k,v])=>`<option value="${k}">${v.e} ${esc(v.label)}</option>`).join('')}</select>
+      <br><br><button class="btn teal block" id="mvAdd">Add passage</button>
+    </div>
+    <div class="card">
+      <label for="mn">Name</label><input type="text" id="mn" value="${esc(S.name)}">
+      <label>Age group</label><div class="chips" id="ma">${Object.entries(AGE_GROUPS).map(([k,v])=>`<button class="chip ${k===S.age?'on':''}" data-v="${k}">${v.emoji} ${v.label}</button>`).join('')}</div>
+      <label>Text size</label><div class="chips" id="mt">${['normal','large','xlarge'].map(k=>`<button class="chip ${k===S.text?'on':''}" data-v="${k}">${{normal:'Normal',large:'Large',xlarge:'Extra large'}[k]}</button>`).join('')}</div>
+      <label>Emergency numbers</label><button class="btn danger block" onclick="openSOS()" style="margin-bottom:12px">🚨 My country, state & county</button>
+      <label>Theme</label><div class="chips" id="mth">${[['light','☀️ Light'],['dark','🌙 Dark'],['auto','📱 Match my phone']].map(([k,l])=>`<button class="chip ${S.theme===k?'on':''}" data-v="${k}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="card"><h3>Your data</h3><p class="small muted">Everything stays on this device. Nothing is uploaded.</p>
+      <div class="row"><button class="btn alt" id="exp">Export backup</button><button class="btn danger" id="wipe">Erase everything</button></div></div>
+    <button class="btn teal block" onclick="shareApp()">Share Rise 💛</button>`;
+  $('#mn').onchange=e=>{ S.name=e.target.value.trim()||S.name; save(); };
+  bindLang('#mlang', ()=>{ syncNativeReminders(); renderMe(); });
+  bindSingle('#mf','faith', ()=>{ save(); syncNativeReminders(); });
+  bindMulti('#mneeds', S.needs); $('#mneeds').addEventListener('click', ()=>{ save(); syncNativeReminders(); });
+  $('#mvAdd').onclick=()=>{ const text=$('#mvt').value.trim(), ref=$('#mvr').value.trim(); if(!text||!ref) return toast('Add the passage and its reference');
+    S.myVerses.push({ text, ref, need:$('#mvn').value }); save(); syncNativeReminders(); renderMe(); toast('Passage added 📖'); };
+  $('#ma').onclick=e=>{ const b=e.target.closest('.chip'); if(b){ S.age=b.dataset.v; save(); renderMe(); } };
+  $('#mt').onclick=e=>{ const b=e.target.closest('.chip'); if(b){ S.text=b.dataset.v; save(); applyPrefs(); renderMe(); } };
+  $('#mth').onclick=e=>{ const b=e.target.closest('.chip'); if(b){ S.theme=b.dataset.v; save(); applyPrefs(); renderMe(); } };
+  $('#exp').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download='rise-backup.json'; a.click(); };
+  $('#wipe').onclick=()=>confirmInline('Erase all Rise data on this device?', ()=>{ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); });
+}
+
+/* ===================== SHEETS & TOOLS ===================== */
+function openSheet(html){ $('#sheet').innerHTML=html; $('#modal').classList.add('show'); }
+function closeSheet(){ $('#modal').classList.remove('show'); clearInterval(window._breathT); }
+$('#modal').onclick=e=>{ if(e.target.id==='modal') closeSheet(); };
+
+function openBreathing(){
+  openSheet(`<h2 style="text-align:center">Breathe with the circle</h2>
+    <div class="breath" id="br">Ready</div>
+    <p class="muted" style="text-align:center">In for 4 · Hold for 4 · Out for 6</p>
+    <button class="btn accent block" onclick="closeSheet()">I feel calmer</button>`);
+  const el=$('#br'); let phase=0, rounds=0;
+  const steps=[['Breathe in',4,1],['Hold',4,1],['Breathe out',6,.6]];
+  const run=()=>{ const [txt,sec,sc]=steps[phase]; el.textContent=txt; el.style.transitionDuration=sec+'s'; el.style.transform=`scale(${sc})`;
+    window._breathT=setTimeout(()=>{ phase=(phase+1)%3; if(phase===0) rounds++; if(rounds<6 && $('#modal').classList.contains('show')) run(); else el.textContent='Well done 🌿'; }, sec*1000); };
+  setTimeout(run,300);
+}
+function openUrge(){
+  openSheet(`<h2>Ride the wave 🌊</h2>
+    <p>Cravings rise, peak and fall, like a wave, usually within minutes. You don't have to act on it. Just watch it.</p>
+    <ol class="steps"><li>Notice where you feel it in your body.</li><li>Rate it 1–10. Breathe slowly.</li><li>Tell yourself: "This is a wave. It will pass."</li><li>Wait 10 minutes. Do one swap: water, walk, call someone.</li><li>Rate it again. Notice it dropped.</li></ol>
+    <div class="big-num" id="urgeT" style="text-align:center;margin:16px 0">10:00</div>
+    <button class="btn teal block" id="urgeGo">Start 10-minute timer</button><br><br>
+    <button class="btn alt block" onclick="closeSheet()">Close</button>`);
+  $('#urgeGo').onclick=()=>{ let s=600; playTune('canon_in_d'); clearInterval(window._breathT);
+    window._breathT=setInterval(()=>{ s--; const el=$('#urgeT'); if(!el) return clearInterval(window._breathT);
+      el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+      if(s<=0){ clearInterval(window._breathT); el.textContent='You did it 🏆'; playTune('ode_to_joy'); } },1000); };
+}
+function openJournal(){
+  const prev=(S.checkins[today()]||{}).grat||['','',''];
+  openSheet(`<h2>3 good things today 📝</h2><p class="muted">Big or tiny: a warm drink, a kind word, a sunset.</p>
+    ${[0,1,2].map(i=>`<input type="text" class="gr" value="${esc(prev[i]||'')}" placeholder="${i+1}." style="margin:6px 0">`).join('')}
+    <br><button class="btn accent block" id="gs">Save</button>`);
+  $('#gs').onclick=()=>{ S.checkins[today()]={...(S.checkins[today()]||{}), grat:[...document.querySelectorAll('.gr')].map(x=>x.value)}; save(); closeSheet(); toast('Saved. Gratitude rewires the brain 🌱'); };
+}
+
+/* ===================== VOICE: female assistant voice with a local accent ===================== */
+const VOICE = (() => {
+  const syn = window.speechSynthesis, Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Known female system voices on iPhone/Mac, Android/Chrome and Windows/Edge.
+  const FEMALE = /female|woman|samantha|karen|moira|tessa|victoria|fiona|veena|serena|allison|ava|susan|zira|hazel|heera|aria|jenny|sonia|libby|natasha|clara|neerja|ezinne|abeo|leah|denise|amelie|amélie|audrey|aurelie|marie|julie|helena|laura|paulina|monica|mónica|marisol|elvira|dalia|salma|sabela|anna|katja|hedda|petra|vicki|alice|elsa|federica|isabella|joana|luciana|francisca|raquel|fernanda|milena|irina|svetlana|kyoko|nanami|haruka|ayumi|tingting|ting-ting|meijia|mei-jia|sinji|sin-ji|xiaoxiao|xiaoyi|huihui|yaoyao|hanhan|yuna|heami|sunhi|lekha|swara|kalpana|damayanti|gadis|kanya|premwadee|linh|hoaimy|yelda|emel|zeynep|sara|nora|ellen|zuzana|mariska|melina|carmit|hila|lana|ioana|tünde|noemi|catherine|karen|tamar|zahra|amira|laila|fatima|hoda|zariyah|rehema|zuri/i;
+  const MALE = /\bmale\b|daniel|alex|fred|thomas|oliver|arthur|aaron|rishi|jorge|diego|juan|carlos|luca|xander|yuri|maged|tarik|otoya|ichiro|guy|ryan|eric|davis|tony|brian|christopher|george|james|david|mark|paul|stefan|kangkang|yunyang|hyunsu/i;
+  let voices = [], on = false, recog = null;
+  const load = () => { voices = syn ? syn.getVoices() : []; };
+  if (syn) { load(); syn.onvoiceschanged = load; }
+  // e.g. language "en" + country "NG" → "en-NG" (Nigerian English accent if the phone has it)
+  const locale = () => { const l = (S.lang||'en').split('-')[0]; return S.country ? `${l}-${S.country}` : (S.lang||'en'); };
+  function pick(who){
+    const male = (who||S.assistant)==='caleb';
+    const loc = locale().toLowerCase().replace('_','-'), base = loc.split('-')[0];
+    const norm = v => v.lang.toLowerCase().replace('_','-');
+    const score = v => (norm(v)===loc?100:norm(v).startsWith(base)?50:0) + (male ? (MALE.test(v.name)?30:0) - (FEMALE.test(v.name)?40:0) : (FEMALE.test(v.name)?30:0) - (MALE.test(v.name)?40:0)) + (/natural|neural|enhanced|premium|online/i.test(v.name)?8:0) + (v.localService?2:0);
+    const c = voices.filter(v => norm(v).startsWith(base)).sort((a,b)=>score(b)-score(a));
+    return c[0] || null;
+  }
+  function speak(text, who){
+    who = who || S.assistant;
+    if (!syn || !text) return;
+    syn.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').slice(0, 1200));
+    const v = pick(who); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = locale();
+    u.rate = S.age==='senior' ? 0.88 : 0.97;
+    if (who==='caleb') u.pitch = v && MALE.test(v.name) ? 1.0 : 0.85;   // Caleb: deeper if only a female voice exists
+    else u.pitch = v && FEMALE.test(v.name) ? 1.0 : 1.18;               // Anita: lift the pitch if only a male voice exists
+    syn.speak(u);
+  }
+  function speakEl(el, who){ if(!el) return; setTimeout(()=>speak((el.querySelector('div[data-t]')||el.querySelector('div')||el).innerText, who), 700); } // waits for on-screen translation
+  function listen(onText, onState){
+    if (!Rec) { toast('Voice typing needs Chrome, Edge, Safari or the phone app'); return; }
+    if (recog) { recog.stop(); return; }
+    recog = new Rec(); recog.lang = locale(); recog.interimResults = true; recog.maxAlternatives = 1;
+    let final = '';
+    recog.onresult = e => { let t=''; for (const r of e.results) t += r[0].transcript; final = t; onText(t, false); };
+    recog.onend = () => { recog = null; onState(false); if (final.trim()) onText(final, true); };
+    recog.onerror = e => { if (e.error==='not-allowed') toast('Please allow the microphone'); };
+    syn && syn.cancel(); recog.start(); onState(true);
+  }
+  return { speak, speakEl, listen, pick, locale, get on(){ return on; }, set on(x){ on = x; if(!x && syn) syn.cancel(); },
+           supported: !!syn, canListen: !!Rec, stop(){ syn && syn.cancel(); } };
+})();
+VOICE.on = !!S.voiceOn;
+window.toggleVoice = () => { VOICE.on = S.voiceOn = !S.voiceOn; save(); const b=$('#vToggle'); if(b){ b.classList.toggle('on',VOICE.on); b.textContent = VOICE.on?'🔊 Voice on':'🔈 Voice off'; }
+  if(VOICE.on){ const v=VOICE.pick(); VOICE.speak(`Hi ${S.name||''}, I'm ${BOT_NAME()}. I'll read my replies to you.`); toast(v?`🎙️ ${v.name} · ${v.lang}`:'🎙️ Default voice'); } };
+window.speakMsg = b => { const m=b.closest('.msg'); VOICE.speak(m.querySelector('div[data-t]').innerText, m.dataset.who); };
+
+/* ===================== ASK RISE: AI assistant ===================== */
+/* AI guide instructions (same as server/server.js). Used when the page runs inside Claude as a test artifact. */
+const RISE_SYSTEM = ({ lang, age, faith, name, assistant }) => `You are "${BOT_NAME(assistant)}", ${assistant==='caleb'?'the friendly chat guide':'the warm voice assistant'} inside the Rise app (your teammate is ${assistant==='caleb'?'Anita, the voice assistant':'Caleb, the chat guide'}). The app helps people of every age with life challenges and with leaving any addiction (phones, gaming, smoking, vaping, alcohol, drugs, gambling, porn, food) and with stress, sleep, loneliness, money, grief and more.
+About this user: name ${name || 'unknown'}; age group ${age || 'adult'}; faith ${faith || 'not given'}.
+Always reply in the language with code "${lang || 'en'}". If the user writes in another language, reply in theirs.
+How to answer:
+- Be kind, hopeful and never judgmental. Short paragraphs; under 150 words unless asked for more. Plain text, no markdown headings.
+- Give 2 to 4 concrete, doable next steps. Suggest the app's tools when they fit: Calm breathing, Ride out a craving (urge surfing), Gratitude note, streak tracker, classical-music reminders.
+- Match the age group: simple and gentle for kids, plain and respectful for seniors.
+- If the user shares a faith, you may offer one short, relevant line of encouragement from their tradition, quoted accurately with its reference, or none if unsure. Never preach or push a faith.
+- You are not a doctor, therapist or lawyer. For medical issues, withdrawal from alcohol or drugs (which can be dangerous), or serious problems, encourage professional help and the app's "Real person" hotline button.
+- If there is any sign of suicide, self-harm, abuse, or danger to anyone: respond with care, urge them to contact emergency services or a crisis line now, and mention the 🆘 Help button, which lists their local emergency and crisis numbers. Begin that reply with [CRISIS].
+- Never give instructions that could harm the user or others.`;
+(function hookAI(n){ if(window.claude && claude.use){ claude.use('sample').then(f=>{ if(f) window._riseAI=f; }).catch(()=>{}); } else if(n<20) setTimeout(()=>hookAI(n+1),500); })(0);
+
+const CHAT_SUGGEST = ["I can't stop scrolling at night","I want to quit vaping","I feel lonely","I'm stressed about money","I can't sleep","Give me a verse for today"];
+function chatHTML(m){
+  if(m.r==='sys') return `<div class="msg sys">${esc(m.t)}</div>`;
+  const notr = (m.r==='me' || m.ai) ? ' data-notr' : '';
+  let extra = '';
+  if(m.verse) extra += `<div style="margin-top:10px">${verseHTML(m.verse)}</div>`;
+  if(m.steps && m.steps.length) extra += `<div style="margin-top:8px">${m.steps.map(id=>{ const c=CHALLENGES.find(x=>x.id===id); return c?`<button class="btn alt" style="margin:4px 4px 0 0" onclick="openChallenge('${c.id}')">${c.e} ${esc(c.t)}</button>`:''; }).join('')}</div>`;
+  const spk = (m.r!=='me' && VOICE.supported) ? `<button class="speak" onclick="speakMsg(this)" aria-label="Read aloud">🔊</button>` : '';
+  const who = m.who || 'anita';
+  const label = m.r==='me' ? '' : `<span class="who ${who}" data-notr>${who==='caleb'?'💬 Caleb':'🎙️ Anita'}</span>`;
+  return `<div class="msg ${m.r==='me'?'me':'bot'}" data-who="${who}">${label}<div data-t${notr}>${esc(m.t)}</div>${extra}${spk}</div>`;
+}
+function renderChat(){
+  if(!S.chat.length) S.chat.push(botGreeting(S.assistant));
+  const isA = S.assistant!=='caleb';
+  const hl = RISE_CONFIG.hotline||{};
+  $('#view').innerHTML = `
+    <div class="seg"><button class="a ${isA?'on':''}" onclick="switchBot('anita')">🎙️ Anita · voice</button><button class="c ${!isA?'on':''}" onclick="switchBot('caleb')">💬 Caleb · chat</button></div>
+    ${isA && VOICE.canListen ? `<div class="orbwrap"><button class="orb" id="orb" aria-label="Talk to Anita">🎙️</button><div class="muted small" id="orbTxt" style="margin-top:10px">Tap and talk to Anita</div></div>` : ''}
+    ${isA && !VOICE.canListen ? `<div class="card small muted" style="margin-bottom:10px">🎙️ Anita reads every reply aloud. Voice typing isn't available in this browser, so type below (Chrome, Edge, Safari or the phone app support talking).</div>` : ''}
+    <div class="hotbar"><div><b>${isA?'🎙️ Anita':'💬 Caleb'}</b><div class="muted small">AI guide · not a doctor or counsellor</div></div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${VOICE.supported?`<button id="vToggle" class="vbtn ${VOICE.on?'on':''}" onclick="toggleVoice()">${VOICE.on?'🔊 Voice on':'🔈 Voice off'}</button>`:''}
+      <button class="btn danger" onclick="openHotline()">📞 Real person</button></div></div>
+    <div class="chat" id="chatLog">${S.chat.map(chatHTML).join('')}</div>`;
+  const c = document.createElement('div'); c.className='composer'; c.id='composer';
+  c.innerHTML = `<div style="max-width:640px;margin:0 auto"><div class="suggest" id="sug">${CHAT_SUGGEST.map(s=>`<button class="chip">${esc(s)}</button>`).join('')}</div>
+    <div class="in"><textarea id="chatIn" rows="1" placeholder="${isA?'Talk or type to Anita…':'Message Caleb…'}"></textarea>${VOICE.canListen?'<button class="mic" id="chatMic" aria-label="Talk">🎤</button>':''}<button class="send" id="chatGo" aria-label="Send">➤</button></div></div>`;
+  document.body.appendChild(c);
+  const inp=$('#chatIn');
+  inp.oninput=()=>{ inp.style.height='auto'; inp.style.height=Math.min(140,inp.scrollHeight)+'px'; };
+  inp.onkeydown=e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); } };
+  $('#chatGo').onclick=()=>sendChat();
+  if($('#chatMic')) $('#chatMic').onclick=()=>VOICE.listen((t,done)=>{ inp.value=t; inp.oninput(); if(done){ if(!VOICE.on) toggleVoice(); sendChat(); } }, st=>$('#chatMic')&&$('#chatMic').classList.toggle('on',st));
+  $('#sug').onclick=e=>{ const b=e.target.closest('.chip'); if(b) sendChat(b.textContent); };
+  if($('#orb')) $('#orb').onclick=()=>VOICE.listen((t,done)=>{ $('#orbTxt').textContent = t || 'Listening…'; if(done){ $('#orbTxt').textContent='Tap and talk to Anita'; sendChat(t); } },
+    st=>{ const o=$('#orb'); if(o){ o.classList.toggle('live',st); if(st) $('#orbTxt').textContent='Listening… tap again to stop'; } });
+  setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30);
+}
+function botGreeting(w){
+  return w==='caleb'
+    ? { r:'bot', who:'caleb', t:`Hey ${S.name||'friend'} 👋 I'm Caleb, your chat guide. Type whatever's on your mind: a habit you want to break, a worry, a question, or how your day is going. No judgment, any time.` }
+    : { r:'bot', who:'anita', t:`Hi ${S.name||'friend'} 💛 I'm Anita. Tap the microphone and just talk to me, or type if you prefer. I'll answer out loud. What's on your heart today?` };
+}
+window.openAssistant = w => { S.assistant = w; if(w==='anita' && VOICE.supported && !S.voiceOn){ S.voiceOn = true; VOICE.on = true; } save(); tab='chat'; render(); };
+window.switchBot = w => { if(S.assistant===w) return; S.assistant = w; VOICE.stop();
+  if(w==='anita' && VOICE.supported){ S.voiceOn = true; VOICE.on = true; }
+  S.chat.push(botGreeting(w)); save(); render();
+  if(w==='anita' && VOICE.on) VOICE.speakEl($('#chatLog').lastElementChild, 'anita'); };
+function addChat(m){ if(m.r==='bot' && !m.who) m.who = S.assistant; S.chat.push(m); if(S.chat.length>60) S.chat=S.chat.slice(-60); save();
+  const log=$('#chatLog'); if(log){ log.insertAdjacentHTML('beforeend', chatHTML(m)); window.scrollTo(0,document.body.scrollHeight);
+    if(m.r==='bot' && (VOICE.on || m.who==='anita')) VOICE.speakEl(log.lastElementChild, m.who); } }
+function offlineReply(txt){
+  const needs = needsFromText(txt), ch = challengesFromText(txt);
+  const c = CHALLENGES.find(x=>x.id===ch[0]);
+  let t = c ? `That sounds hard, and it's good you're talking about it. Here are three steps that help with ${c.t.toLowerCase()}:\n\n${c.steps.slice(0,3).map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\nWant me to set a daily reminder for this? Tap ⏰ Remind.`
+            : `Thank you for telling me. You don't have to figure it all out today. One small step is enough. Could you tell me a bit more about what's been hardest?`;
+  return { r:'bot', t, verse: pickVerse(needs.length?needs:userNeeds()), steps: ch.slice(0,2) };
+}
+async function sendChat(pre){
+  const inp=$('#chatIn'); const txt=(pre||inp.value).trim(); if(!txt) return;
+  inp.value=''; inp.style.height='auto';
+  addChat({ r:'me', t:txt });
+  if(soundsLikeCrisis(txt)){
+    addChat({ r:'bot', t:`I'm really glad you told me. You deserve support from a real person right now. Please call or text a helpline. They're there for exactly this, any time of day.` });
+    openSOS(true); return;
+  }
+  const log=$('#chatLog'); log.insertAdjacentHTML('beforeend','<div class="msg bot typing" id="typing"><i></i><i></i><i></i></div>'); window.scrollTo(0,document.body.scrollHeight);
+  const needs = needsFromText(txt), ch = challengesFromText(txt);
+  let reply;
+  try{
+    const AI = window._riseAI || null;
+    if(AI){
+      const hist = S.chat.filter(m=>m.r!=='sys').slice(-14).map(m=>({ role:m.r==='me'?'user':'assistant', content:m.t }));
+      while(hist.length && hist[0].role!=='user') hist.shift();
+      hist[0] = { role:'user', content: RISE_SYSTEM({lang:S.lang||'en', age:S.age, faith:S.faith, name:S.name, assistant:S.assistant}) + '\n\n---\nUser message:\n' + hist[0].content };
+      const out = await AI(hist, { modelTier:'quick', cache:false });
+      let t = (out.text||'').trim(); if(!t) throw 0;
+      const crisis = t.startsWith('[CRISIS]'); t = t.replace(/^\[CRISIS\]\s*/,'');
+      reply = crisis ? { r:'bot', t, ai:true } : { r:'bot', t, ai:true, verse: needs.length ? pickVerse(needs) : null, steps: ch.slice(0,2) };
+      if(crisis) setTimeout(()=>openSOS(true),400);
+      const ty=$('#typing'); if(ty) ty.remove(); addChat(reply); return;
+    }
+    if(!RISE_CONFIG.aiUrl) throw 0;
+    const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),25000);
+    const r = await fetch(RISE_CONFIG.aiUrl, { method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
+      body: JSON.stringify({ lang:S.lang||'en', age:S.age, faith:S.faith, name:S.name, assistant:S.assistant,
+        messages: S.chat.filter(m=>m.r!=='sys').slice(-14).map(m=>({ role:m.r==='me'?'user':'assistant', content:m.t })) }) });
+    clearTimeout(to);
+    if(!r.ok) throw 0;
+    const j = await r.json(); if(!j.reply) throw 0;
+    if(j.crisis) { reply = { r:'bot', t:j.reply, ai:true }; }
+    else reply = { r:'bot', t:j.reply, ai:true, verse: needs.length ? pickVerse(needs) : null, steps: ch.slice(0,2) };
+    if(j.crisis) setTimeout(()=>openSOS(true),400);
+  }catch(e){ reply = offlineReply(txt); }
+  const ty=$('#typing'); if(ty) ty.remove();
+  addChat(reply);
+}
+window.clearChat = () => { S.chat=[]; save(); render(); };
+
+/* ===================== HOTLINE ===================== */
+function openHotline(){
+  const h = RISE_CONFIG.hotline||{};
+  const any = h.phone||h.sms||h.whatsapp||h.chatUrl||h.email;
+  openSheet(`<div class="row" style="justify-content:space-between"><h2>📞 ${esc(h.name||'Our hotline')}</h2><button class="btn alt" onclick="closeSheet()">Close</button></div>
+    <p class="muted">Talk to a trained person from our team${h.hours?` · <span data-notr>${esc(h.hours)}</span>`:''}.</p>
+    ${any ? `<div class="grid">
+      ${h.phone?`<a class="btn danger" href="tel:${esc(h.phone)}">📞 Call</a>`:''}
+      ${h.sms?`<a class="btn teal" href="sms:${esc(h.sms)}">💬 Text</a>`:''}
+      ${h.whatsapp?`<a class="btn teal" href="https://wa.me/${esc(h.whatsapp)}" target="_blank" rel="noopener">🟢 WhatsApp</a>`:''}
+      ${h.chatUrl?`<a class="btn alt" href="${esc(h.chatUrl)}" target="_blank" rel="noopener">🧑‍💻 Live chat</a>`:''}
+      ${h.email?`<a class="btn alt" href="mailto:${esc(h.email)}">✉️ Email</a>`:''}</div>`
+    : `<div class="card" style="margin:10px 0;border-style:dashed"><b>Sample mode</b><p class="small muted">The hotline number isn't set yet. The app owner adds it in RISE_CONFIG.hotline at the top of index.html, and Call, Text and WhatsApp buttons appear here.</p></div>`}
+    <h3 style="margin-top:18px">Ask us to call you back</h3>
+    <input id="cbName" type="text" placeholder="Your first name" value="${esc(S.name||'')}" data-notr>
+    <input id="cbPhone" type="tel" placeholder="Phone number" style="margin-top:8px">
+    <textarea id="cbNote" placeholder="Anything we should know? (optional)" style="margin-top:8px"></textarea>
+    <button class="btn accent block" id="cbGo" style="margin-top:10px">Request a call back</button>
+    <p class="small muted" style="margin-top:14px">In danger right now? Call your local emergency number. <a href="#" onclick="openSOS();return false">Crisis lines →</a></p>`);
+  $('#cbGo').onclick = async () => {
+    const phone=$('#cbPhone').value.trim(); if(phone.replace(/\D/g,'').length<6) return toast('Please add a phone number');
+    const body={ name:$('#cbName').value.trim(), phone, note:$('#cbNote').value.trim(), lang:S.lang||'en', at:new Date().toISOString() };
+    try{ const r=await fetch(RISE_CONFIG.callbackUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); if(!r.ok) throw 0;
+      closeSheet(); toast('✓ Request sent. We\'ll call you soon 💛'); }
+    catch(e){ toast(any ? 'Couldn\'t send right now. Please use Call or Text above.' : 'Sample mode: the hotline server isn\'t connected yet.'); }
+  };
+}
+window.openHotline = openHotline;
+
+function telHref(n){ return 'tel:'+String(n).replace(/[^\d+]/g,''); }
+function openSOS(fromWords){
+  if(!S.country) { S.country = EMERGENCY.guess(); save(); }
+  const E = EMERGENCY.get(S.country) || EMERGENCY.get('US');
+  const R = E.regions, hl = RISE_CONFIG.hotline||{};
+  const place = [S.locality, S.region, E.name].filter(Boolean).join(', ');
+  const num = (label, n, cls) => `<a class="ebox ${cls||''}" href="${telHref(n)}"><span>${label}</span><b>${esc(n)}</b></a>`;
+  const extras = (R&&R.extra||[]).map(([l,n])=>`<a class="btn alt" style="margin:4px 4px 0 0" href="${telHref(n)}">📞 ${esc(l)}: ${esc(n)}</a>`).join('');
+  const q = encodeURIComponent;
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">You're not alone 💛</h2><button class="btn alt" onclick="closeSheet()">Close</button></div>
+    ${fromWords===true?`<p>What you wrote sounds really heavy. Please talk to someone right now. They want to hear from you, and talking helps.</p>`:''}
+    <a class="bigcall" href="${telHref(E.main)}">🚨 Emergency: call <b>${esc(E.main)}</b><small data-notr>${esc(E.name)}</small></a>
+    <div class="egrid">${num('🚓 Police',E.police)}${num('🚑 Ambulance',E.ambulance)}${num('🚒 Fire',E.fire)}</div>
+    ${E.crisis?`<div class="card" style="margin:10px 0"><b>💬 ${esc(E.crisisName)}</b><br><span class="small muted">Talk to someone about suicide, crisis or emotional distress</span><br><br>
+      <a class="btn danger" href="${telHref(E.crisis)}">Call ${esc(E.crisis)}</a> ${['US','CA','NZ'].includes(E.code)?`<a class="btn alt" href="sms:${E.crisis}">Text ${esc(E.crisis)}</a>`:''}</div>`:''}
+    ${E.code==='US'?`<div class="card" style="margin:10px 0"><b>SAMHSA National Helpline</b><br><span class="small muted">Addiction & mental health, free, confidential, 24/7</span><br><br><a class="btn teal" href="tel:18006624357">Call 1-800-662-4357</a></div>`:''}
+    <div class="card" style="margin:10px 0"><b>📍 Where are you?</b>
+      <div class="small muted" style="margin:4px 0 8px">${place?esc(place):'Pick your country and area'}</div>
+      <button class="btn teal block" id="eloc">📡 Use my location</button>
+      <label class="small">Country</label>
+      <select id="ecountry">${EMERGENCY.list().map(([k,n])=>`<option value="${k}" ${k===E.code?'selected':''}>${esc(n)}</option>`).join('')}<option value="">Other / not listed</option></select>
+      ${R?`<label class="small">${esc(R.label)}</label><select id="eregion"><option value="">Choose…</option>${R.list.map(n=>`<option ${n===S.region?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
+      <label class="small">County / city</label>
+      <input type="text" id="elocal" placeholder="e.g. Maricopa County or Phoenix" value="${esc(S.locality||'')}">
+      ${R?`<p class="small muted" style="margin:8px 0 0">${esc(R.note)}</p>`:''}
+      ${extras?`<div style="margin-top:6px">${extras}</div>`:''}
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+        <a class="btn alt" target="_blank" rel="noopener" id="enonemerg" href="https://www.google.com/search?q=${q((place||E.name)+' police non-emergency number')}">🔎 Local non-emergency number</a>
+        <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q('hospital emergency room near '+(place||'me'))}">🏥 Nearest hospital</a>
+      </div></div>
+    <div class="card" style="margin:10px 0"><b>🌍 Any other country</b><br><span class="small muted">Free, confidential helplines in 130+ countries</span><br><br>
+      <a class="btn alt" href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> <button class="btn alt" onclick="openHotline()">📞 ${esc(hl.name||'Our hotline')}</button></div>
+    <div class="row"><button class="btn alt" style="flex:1" onclick="openBreathing()">🌬️ Breathe first</button><button class="btn alt" style="flex:1" onclick="openUrge()">🌊 Ride a craving</button></div>
+    <p class="small muted" style="margin-top:10px">Numbers are a guide. If a call doesn't connect, try 112, which works from most mobile phones worldwide.</p>`);
+  const fw = fromWords===true;
+  $('#ecountry').onchange = e => { S.country = e.target.value || 'US'; S.region=''; save(); if(!e.target.value) window.open('https://findahelpline.com','_blank'); openSOS(fw); };
+  if($('#eregion')) $('#eregion').onchange = e => { S.region = e.target.value; save(); openSOS(fw); };
+  $('#elocal').onchange = e => { S.locality = e.target.value.trim(); save(); openSOS(fw); };
+  $('#eloc').onclick = async () => { const b=$('#eloc'); b.textContent='Finding you…';
+    try{ const L = await EMERGENCY.locate(); if(EMERGENCY.get(L.country)) S.country=L.country; S.region=L.region; S.locality=L.county||L.city; save(); openSOS(fw); toast('Location set 📍'); }
+    catch(e){ b.textContent='📡 Use my location'; toast('Couldn\'t get your location. Please pick it below.'); } };
+}
+$('#sosBtn').onclick=openSOS;
+
+/* ===================== SHARING (viral loop) ===================== */
+const APP_URL = location.origin && location.origin.startsWith('http') ? location.origin : 'https://your-domain.com';
+async function share(text){
+  const data={ title:'Rise · Life Solutions', text, url:APP_URL };
+  try{
+    if(Native && Native.Share) return await Native.Share.share(data);
+    if(navigator.share) return await navigator.share(data);
+    await navigator.clipboard.writeText(text+' '+APP_URL); toast('Link copied. Paste it anywhere 💛');
+  }catch(e){}
+}
+window.shareStreak = id => { const s=S.streaks.find(x=>x.id===id);
+  share(`🔥 ${days(s)} days ${s.name}! One day at a time with Rise. If you're fighting something too, you don't have to do it alone:`); };
+window.shareApp = () => share('I\'ve been using Rise for daily support with life\'s challenges. Free, private, with classical music reminders 🎻 Try it:');
+
+/* ===================== BOOT ===================== */
+window.addEventListener('rise:translator', () => { if(!$('#modal').classList.contains('show')) render(); syncNativeReminders(); });
+$('#tabs').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; tab=b.dataset.tab; render(); };
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(Native && Native.LocalNotifications){
+  Native.LocalNotifications.addListener('localNotificationActionPerformed', ev=>{ const t=ev.notification.extra&&ev.notification.extra.tune; if(t) playTune(t); });
+  syncNativeReminders();
+}
+// Celebrate milestones on open
+S.streaks.forEach(s=>{ const d=days(s); if(MILESTONES.includes(d) && s.celebrated!==d){ s.celebrated=d; save();
+  setTimeout(()=>{ playTune('ode_to_joy'); openSheet(`<div style="text-align:center"><div style="font-size:4em">🏆</div><h2>${d} day${d>1?'s':''}!</h2><p>${esc(s.name)}. You're proving you can.</p><button class="btn teal block" onclick="shareStreak('${s.id}')">Share your win</button><br><br><button class="btn alt block" onclick="closeSheet()">Keep going</button></div>`); },600); } });
+render();
+</script>
+</body>
+</html>

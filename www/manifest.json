@@ -1,0 +1,13 @@
+{
+  "name": "Rise · Life Solutions",
+  "short_name": "Rise",
+  "description": "Daily support for life's challenges, breaking addictions, and building better habits, with classical music reminders.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#1e2a4a",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

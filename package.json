@@ -1,0 +1,29 @@
+{
+  "name": "rise-life-solutions",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Rise: life solutions app for web, iOS and Android",
+  "scripts": {
+    "serve": "node server/server.js",
+    "sounds": "python3 tools/make_sounds.py",
+    "add:ios": "npx cap add ios && npm run copy:sounds:ios",
+    "add:android": "npx cap add android && npm run copy:sounds:android",
+    "copy:sounds:ios": "cp www/sounds/*.wav ios/App/App/",
+    "copy:sounds:android": "mkdir -p android/app/src/main/res/raw && cp www/sounds/*.wav android/app/src/main/res/raw/",
+    "sync": "npx cap sync",
+    "ios": "npx cap open ios",
+    "android": "npx cap open android",
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor-mlkit/translation": "^8.2.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}
